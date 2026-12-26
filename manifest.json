@@ -1,0 +1,10 @@
+{
+  "name": "2027 成长与出海执行看板",
+  "short_name": "成长看板",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f131a",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "description": "雅思、计算机/AI 与健身从易到难循序渐进每日打卡工具"
+}
