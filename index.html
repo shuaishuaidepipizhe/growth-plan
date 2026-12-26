@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="成长看板" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>2027 扎实成长与出海执行看板</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --content: #f0f2f5;
+      --border: #dfe3ea;
+      --text: #18202c;
+      --muted: #5b6576;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --success: #15803d;
+      --accent-bg: #eff6ff;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --pill-fit-bg: #ecfdf5;
+      --pill-fit-text: #047857;
+      --pill-ielts-bg: #f5f3ff;
+      --pill-ielts-text: #6d28d9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131a;
+        --card: #171d27;
+        --content: #1e2633;
+        --border: #2c3648;
+        --text: #eef2f7;
+        --muted: #98a4b8;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --success: #4ade80;
+        --accent-bg: #1e2d4a;
+        --warn-bg: #3b2f13;
+        --warn-text: #fcd34d;
+        --pill-fit-bg: #0f2e24;
+        --pill-fit-text: #6ee7b7;
+        --pill-ielts-bg: #261b47;
+        --pill-ielts-text: #c4b5fd;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 12px 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    h1 { margin: 0; font-size: 18px; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select, input[type="date"], input[type="text"], input[type="password"] {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--text);
+      padding: 7px 10px;
+    }
+    button, select { cursor: pointer; }
+    button:hover { opacity: 0.88; }
+    button.active, button.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+    .sync-bar {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--success); }
+    .sync-dot.offline { background: #f59e0b; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .stat-box { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .bar-bg { width: 100%; height: 6px; background: var(--border); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .tabs { display: flex; overflow-x: auto; white-space: nowrap; gap: 7px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .day-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .theme-pill { font-size: 12px; color: var(--muted); background: var(--content); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; }
+    .info-banner { background: var(--accent-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--text); }
+    .task-list { display: flex; flex-direction: column; gap: 11px; }
+    .task-card { display: flex; gap: 11px; align-items: flex-start; }
+    .task-card.done { opacity: 0.68; }
+    .task-card input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--accent-bg); color: var(--primary); }
+    .tag.fit { background: var(--pill-fit-bg); color: var(--pill-fit-text); }
+    .tag.ielts { background: var(--pill-ielts-bg); color: var(--pill-ielts-text); }
+    .time { font-size: 12px; color: var(--muted); }
+    .task-title { margin: 0 0 7px; font-size: 15px; font-weight: 600; }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--muted); }
+    .task-desc { background: var(--content); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; white-space: pre-line; font-size: 13px; }
+    .task-check { margin-top: 7px; font-size: 12px; color: var(--muted); }
+    .task-check strong { color: var(--success); }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    tr.clickable:hover { background: var(--content); cursor: pointer; }
+    .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .sop-grid ul, .sop-grid ol { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .sop-grid li { margin-bottom: 6px; }
+    .sop-grid strong { color: var(--text); }
+    .milestone-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--content); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .milestone-item input { margin-top: 3px; accent-color: var(--primary); width: 18px; height: 18px; flex-shrink: 0; }
+    .toast { position: fixed; right: 16px; bottom: 18px; background: var(--primary); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; z-index: 200; }
+    .tip-box { background: var(--warn-bg); color: var(--warn-text); padding: 10px 12px; border-radius: 10px; font-size: 12px; }
+    .modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+    .field input { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <h1>2027 扎实成长与出海执行看板</h1>
+          <p class="subtitle">三线全部「从易到难 → 慢慢稳定」· 健身房新手高效动作 · 支持 iPhone 5G 云同步</p>
+        </div>
+        <div class="btn-row">
+          <button id="cloudBtn" class="primary">☁️ 手机5G云同步</button>
+          <button id="backToAutoBtn">回到今日</button>
+          <button id="refreshSyncBtn">刷新同步</button>
+          <button id="exportBtn">导出</button>
+          <button id="importBtn">导入</button>
+          <input id="importFile" type="file" accept=".json" class="hidden" />
+          <button id="resetTodayBtn">重置今日</button>
+        </div>
+      </div>
+
+      <div class="sync-bar">
+        <div>
+          <span id="syncDot" class="sync-dot offline"></span>
+          <span id="syncStatusText">正在检测同步模式...</span>
+        </div>
+        <div id="mobileBox" class="btn-row hidden">
+          <span>同 Wi-Fi：</span>
+          <strong id="mobileUrlText" class="mono"></strong>
+          <button id="copyMobileBtn">复制</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">今日完成度</div>
+          <div id="todayProgressText" class="stat-val">0 / 4</div>
+          <div class="bar-bg"><div id="todayProgressBar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">累计打卡天数</div>
+          <div id="streakText" class="stat-val">0 天</div>
+          <div class="stat-label" style="margin-top:3px;">每天完成 ≥3 项记 1 天</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">正式开工日期</div>
+          <input id="startDateInput" type="date" style="width:100%; margin-top:5px;" />
+          <div id="startCountdownText" class="stat-label" style="margin-top:4px;"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">当前阶段（三线同步爬坡）</div>
+          <select id="phaseSelect" style="width:100%; margin-top:5px;">
+            <option value="w1">L1 第1周：轻松上手（极简量）</option>
+            <option value="w2">L1 第2周：轻松上手（拼第1个小工具）</option>
+            <option value="w3">L2 第3周：温和加量（多文件+哑铃）</option>
+            <option value="w4">L2 第4周：温和加量（GitHub+手机上线）</option>
+            <option value="w5_6">L3 第5–6周：能力爬坡（API+复合动作）</option>
+            <option value="w7_8">L3 第7–8周：能力爬坡（FastAPI+Docker）</option>
+            <option value="w9_12">L4 第9–12周：稳定巡航（RAG+春招）</option>
+            <option value="w13_16">L4 第13–16周：稳定巡航（手写Agent+MCP）</option>
+            <option value="w17_24">L4 第17–24周：稳定冲刺（王牌项目+面试）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn" data-tab="today">今日必做</button>
+      <button class="tab-btn" data-tab="ramp">三线难度阶梯表</button>
+      <button class="tab-btn" data-tab="howcode">代码怎么下手</button>
+      <button class="tab-btn" data-tab="week">本周总表</button>
+      <button class="tab-btn" data-tab="milestones">里程碑 (<span id="milestoneCountMini">0/12</span>)</button>
+    </div>
+
+    <!-- 视图 1：今日必做 -->
+    <section id="tab-today" class="container" style="gap:11px;">
+      <div class="info-banner" id="cycleExplainBanner"></div>
+      <div class="card day-bar">
+        <div class="btn-row" id="dayButtons"></div>
+        <div id="todayThemeBadge" class="theme-pill"></div>
+      </div>
+      <div id="todayTasksContainer" class="task-list"></div>
+    </section>
+
+    <!-- 视图 2：三线从易到难到稳定总览 -->
+    <section id="tab-ramp" class="card hidden">
+      <h2 style="margin:0 0 6px; font-size:16px;">三线「从易到难 → 慢慢稳定」科学爬坡路线</h2>
+      <p class="subtitle" style="margin-bottom:12px;">前 2 周特意压低时长和难度，先让你 100% 每天能打上勾；第 9 周起不再加量，进入可持续的长期巡航节奏。</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>阶段</th>
+              <th>计算机 &amp; AI</th>
+              <th>雅思（不速成）</th>
+              <th>健身房新手高效动作 + 跑步</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>L1 轻松上手</strong><br><span class="subtitle">第 1–2 周</span></td>
+              <td><strong>45–60 分钟/天</strong><br>第1周每天只填 1 个几行的 <code># TODO</code>；第2周每天只填 1 个 10 行函数完成生词本。</td>
+              <td><strong>30–40 分钟/天</strong><br>听力只精听半个 Part 1（5题）；阅读不限时精读半篇；口语说 30~60 秒；写作只改 3 句+列提纲。</td>
+              <td><strong>每周 2 器械 + 2 慢跑（40分/次）</strong><br>主打新手最安全高效固定器械：坐姿推胸机、高位下拉、器械划船、倒蹬机、推肩机（2~3组轻重量）+ 30m 轻松跑。</td>
+            </tr>
+            <tr>
+              <td><strong>L2 温和加量</strong><br><span class="subtitle">第 3–4 周</span></td>
+              <td><strong>1.5 小时/天</strong><br>拆成 2 个文件 + 异常捕获 + 3 个 <code>pytest</code> 测试 + Git 传上 GitHub（顺便部署看板到手机）。</td>
+              <td><strong>50–60 分钟/天</strong><br>听力升到完整 1 个 Part；阅读完整 1 篇（25分内）整理同义替换；口语 1.5 分钟；每周 1 小作文 + 1 主体段。</td>
+              <td><strong>每周 3 力量 + 1~2 跑（50分/次）</strong><br>上下肢分化，加入人气高效哑铃/体态神动作：哑铃卧推、高脚杯深蹲、俯卧腿弯举、哑铃侧平举、绳索面拉（治圆肩）。</td>
+            </tr>
+            <tr>
+              <td><strong>L3 能力爬坡</strong><br><span class="subtitle">第 5–8 周</span></td>
+              <td><strong>2–2.5 小时/天</strong><br>调大模型 API 写作文批改脚本 → Pydantic 校验 → FastAPI + SQLite + SSE + Docker 后端服务。</td>
+              <td><strong>75–90 分钟/天</strong><br>听力攻克 Part 2/3 学术讨论；阅读严格 20 分钟限时；口语 Part 2 完整 2 分钟录音重录；每周 1 小作文 + 1 完整大作文。</td>
+              <td><strong>每周 4 力量 + 2~3 有氧（60分/次）</strong><br>上下肢 4 分化，解锁效率天花板动作：上斜哑铃卧推、辅助引体、史密斯/杠铃深蹲、罗马尼亚硬拉 RDL、保加利亚分腿蹲 + 间歇有氧。</td>
+            </tr>
+            <tr>
+              <td><strong>L4 稳定巡航</strong><br><span class="subtitle">第 9–24 周</span></td>
+              <td><strong>稳定 2.5–3 小时/天</strong><br>RAG 混合检索与评测 → 纯 Python 手写 ReAct Agent + MCP → HR+AI 王牌复合项目 + 春招面试。</td>
+              <td><strong>稳定 90 分钟/天</strong><br>工作日“1 项精听/限时阅读 + 20m 口语”，周末计时模考/写作复盘，稳步冲 6.5→7.0+ 后切换职场英语。</td>
+              <td><strong>稳定每周 4–5 练（60分/次）</strong><br>保持 L3 黄金结构，只微调重量与配速（渐进超负荷）；遇毕业论文忙自动缩回 3 练保底不中断。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 视图 3：代码怎么下手 -->
+    <section id="tab-howcode" class="hidden sop-grid">
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="tip-box">
+          <strong>不要自责觉得难：</strong>以前写 408 C 语言题目，输入输出和函数名全写死给你了；面对空白文件发懵是每个新人必经第一关。前 2 周每天只花 45–60 分钟、只写十几行，用下面 4 步就能顺畅迈过去。
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0; font-size:15px;">空白文件“四步防卡死手写法”</h3>
+        <ol>
+          <li><strong>先写 4 句中文注释，1 行代码都别写</strong>：像写菜谱（<code># 1. 输入单词</code> → <code># 2. 存字典</code> → <code># 3. 存文件</code>）。</li>
+          <li><strong>一次只翻译 1 句，立刻按运行</strong>：把第 1 句翻译成 2 行代码立刻点 ▶，看到终端打印结果再写第 2 句。</li>
+          <li><strong>卡住了只查“这一小句”</strong>：忘了语法只查那 2~3 行，看懂自己亲手敲进去。</li>
+          <li><strong>报错只看最后两行</strong>：90% 的原因就在红字最后两行。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin:0; font-size:15px;">桌面已备好的 4 个低门槛起步文件</h3>
+        <p class="subtitle">都在 Mac 桌面 <code>2027成长与出海计划/python_start/</code> 下：</p>
+        <ul>
+          <li><strong>第1周 周一~二</strong>：<code>step1_c_to_python.py</code>（C 对照 + 3 个 5 行填空）</li>
+          <li><strong>第1周 周三~四</strong>：<code>step2_dict_and_function.py</code>（字典与函数 2 个小填空）</li>
+          <li><strong>第1周 周五~六</strong>：<code>step3_save_to_file.py</code>（15 行跑步打卡记录器）</li>
+          <li><strong>第2周 周一~五</strong>：<code>step4_first_mini_project.py</code>（每天只填 1 个 10 行函数）</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 视图 4：本周总表 -->
+    <section id="tab-week" class="card hidden">
+      <h2 style="margin:0 0 6px; font-size:16px;">当前阶段（<span id="weekTablePhaseLabel"></span>）一周总表</h2>
+      <p class="subtitle" style="margin-bottom:12px;">点击表格任意一行，即可跳转到当天的详细打卡视图。</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>星期</th>
+              <th>上午（计算机 &amp; AI）</th>
+              <th>下午（毕业 &amp; 求职）</th>
+              <th>傍晚（健身房 / 跑步）</th>
+              <th>晚上（雅思）</th>
+            </tr>
+          </thead>
+          <tbody id="weekTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 视图 5：里程碑 -->
+    <section id="tab-milestones" class="card hidden">
+      <h2 style="margin:0 0 6px; font-size:16px;">前 6 个月核心里程碑（不求快，做到验收为止）</h2>
+      <p class="subtitle" style="margin-bottom:12px;">开启上方「☁️ 手机5G云同步」后，iPhone 和 Mac 随时随地双向同步。</p>
+      <div id="milestonesContainer" class="task-list"></div>
+    </section>
+  </div>
+
+  <!-- 云同步配置弹窗 -->
+  <div id="cloudModal" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="header-top">
+        <h3 style="margin:0; font-size:16px;">☁️ 手机 5G ↔ Mac 云端双向同步设置</h3>
+        <button id="closeCloudModal">关闭</button>
+      </div>
+      <div class="tip-box">
+        使用 GitHub 免费的<strong>私有 Gist</strong> 充当云端存档（仅你自己可见）。配好后，把本文件夹放到 GitHub Pages 免费网址，你在健身房用 iPhone 5G 勾选动作，回到宿舍打开 Mac 会自动同步！
+      </div>
+      <div class="field">
+        <label><strong>GitHub Personal Access Token</strong>（只需勾选 <code>gist</code> 权限）</label>
+        <input id="gistTokenInput" type="password" placeholder="粘贴 ghp_... 密钥（仅保存在本设备浏览器）" />
+      </div>
+      <div class="field">
+        <label><strong>私有 Gist ID</strong>（第一台设备留空并点下方「首次创建」；第二台设备填这里）</label>
+        <input id="gistIdInput" type="text" placeholder="例如：a1b2c3d4e5f6...（首次留空即可）" />
+      </div>
+      <div id="cloudModalStatus" class="subtitle"></div>
+      <div class="btn-row">
+        <button id="saveCloudBtn" class="primary">保存并立即云端同步</button>
+        <button id="createGistBtn">首次创建云端私有存档</button>
+        <button id="clearCloudBtn">断开云同步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'growth_plan_state_v4';
+    const CLOUD_CFG_KEY = 'growth_plan_cloud_cfg_v1';
+    const isHttpMode = window.location.protocol.startsWith('http');
+    const isLocalServer = isHttpMode && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname.startsWith('192.168.') || window.location.hostname.startsWith('10.'));
+
+    // Register Service Worker for offline PWA when served on HTTPS
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function loadLocal(key) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+      catch (e) { return null; }
+    }
+    function saveLocal(key, data) {
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    const PHASE_META = {
+      w1:     { name: 'L1 第1周 · 轻松上手', tier: 'L1', levelDesc: '代码 45m｜雅思 35m｜健身房新手固定器械 40m（每周3练起）' },
+      w2:     { name: 'L1 第2周 · 轻松上手', tier: 'L1', levelDesc: '代码 60m｜雅思 40m｜健身房新手固定器械 + 30m 轻松慢跑' },
+      w3:     { name: 'L2 第3周 · 温和加量', tier: 'L2', levelDesc: '代码 1.5h｜雅思 55m｜上下肢分化 + 哑铃卧推/高脚杯深蹲/面拉' },
+      w4:     { name: 'L2 第4周 · 温和加量', tier: 'L2', levelDesc: '代码 1.5h｜雅思 60m｜上线 GitHub & iPhone 5G 看板同步' },
+      w5_6:   { name: 'L3 第5–6周 · 能力爬坡', tier: 'L3', levelDesc: '代码 2h｜雅思 80m｜上下肢4分化 + 史密斯深蹲/RDL/上斜卧推' },
+      w7_8:   { name: 'L3 第7–8周 · 能力爬坡', tier: 'L3', levelDesc: '代码 2.5h｜雅思 85m｜FastAPI 后端 + 渐进超负荷与间歇跑' },
+      w9_12:  { name: 'L4 第9–12周 · 稳定巡航', tier: 'L4', levelDesc: '代码稳定 2.5h｜雅思稳定 90m｜健身稳定 4~5 练（RAG与春招）' },
+      w13_16: { name: 'L4 第13–16周 · 稳定巡航', tier: 'L4', levelDesc: '代码稳定 2.5~3h｜雅思稳定 90m｜健身稳定（手写Agent+MCP）' },
+      w17_24: { name: 'L4 第17–24周 · 稳定冲刺', tier: 'L4', levelDesc: '代码稳定 2.5~3h｜雅思冲 7.0｜健身稳定（HR+AI复合项目）' }
+    };
+
+    const DAYS = [
+      { id: 1, label: '周一' },
+      { id: 2, label: '周二' },
+      { id: 3, label: '周三' },
+      { id: 4, label: '周四' },
+      { id: 5, label: '周五' },
+      { id: 6, label: '周六' },
+      { id: 7, label: '周日' }
+    ];
+
+    // ================= 1. 计算机 & AI（从易到难 -> 慢慢稳定） =================
+    const TECH_BY_PHASE = {
+      w1: {
+        1: { time: '09:00 – 09:45', title: '【45分钟】跑通 step1 前半部分 + TODO 1', desc: '用 VS Code 打开 python_start/step1_c_to_python.py，点右上角 ▶ 运行看懂 C 和 Python 对照，今天只把 TODO 1（算跑步总公里数，4 行代码）写完跑通即可！', check: '不要贪多，成功打印出「这周已经跑了 13.0 公里」今天就赢了！' },
+        2: { time: '09:00 – 09:45', title: '【45分钟】写完 step1 的 TODO 2 和 TODO 3', desc: '继续昨天同一个文件：完成 input() 判断和双指针反转列表（Python 交换两数直接写 a, b = b, a）。写完一个立刻运行验证。', check: '看到反转后的 [5, 4, 3, 2, 1] 打印出来就算过关。' },
+        3: { time: '09:00 – 09:50', title: '【50分钟】认识字典 dict：step2 示范 + TODO 1', desc: '打开 step2_dict_and_function.py，理解 Python 字典就是现成的 O(1) 哈希表。今天只写完 TODO 1（输入单词查释义，没查到就存进去）。', check: '能把一个新单词动态存进 vocab 并打印出来。' },
+        4: { time: '09:00 – 09:50', title: '【50分钟】写第一个函数：step2 TODO 2', desc: '完成 count_long_words(word_dict) 函数，统计长度 ≥8 的单词个数并 return 打印。对比一下比 C 语言省了多少声明代码。', check: '调用函数后能准确打印出符合条件的单词个数。' },
+        5: { time: '09:00 – 09:50', title: '【50分钟】初识文件存盘：跑通 step3 的 2 个示范', desc: '打开 step3_save_to_file.py 先直接点运行，观察文件夹里多出的 demo_note.txt 和 demo_words.json，点开看看里面的内容长什么样。', check: '搞懂 "a" 追加写、"w" 覆盖写、"r" 读取的区别。' },
+        6: { time: '09:00 – 10:00', title: '【60分钟】写 15 行「跑步打卡小记录器」（step3 TODO）', desc: '在 step3 最下方：用 input 问今天跑了几公里 → 追加写进 my_running_log.txt → 再把文件全部内容打印出来。关掉终端重跑一次测试！', check: '第 2 次运行时，第 1 次记的公里数依然显示在屏幕上！' },
+        7: { time: '休息日', title: '周日完全不写代码（只花 10 分钟翻看本周笔记）', desc: '第 1 周只要不中断就已经打败 80% 的人了，今天彻底放松大脑。', check: '心情轻松，没有抵触感。' }
+      },
+      w2: {
+        1: { time: '09:00 – 10:00', title: '【60分钟】启动 step4：只填 TODO 1 (save_words)', desc: '打开 step4_first_mini_project.py（80 行命令行雅思生词本骨架已搭好）。今天只需把 3 行 save_words 函数填完，直接运行看菜单能不能正常弹出退出。', check: '菜单能正常显示，选 4 可以优雅退出。' },
+        2: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 2 (add_word)', desc: '完成添加单词并自动调用 save_words 落盘。运行程序选「1」，录入今天背的 2 个雅思单词！', check: '文件夹里多出 ielts_words.json，打开里面能看到你刚录的词。' },
+        3: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 3 (随机抽查 quiz_one)', desc: '用 random.choice 随机抽一个单词考自己，空词库时友好提示不报错。', check: '选「2」可以随机抽词测验，空词库也不会崩。' },
+        4: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 4 (查看全部 show_all)', desc: '遍历打印所有已存单词和释义。恭喜你，人生第一个完整 80 行小项目全部跑通了！', check: '1～4 所有菜单功能亲手测试一遍全部正常。' },
+        5: { time: '09:00 – 10:00', title: '【60分钟】测试排错 + 加一个「查找单词」选项', desc: '故意乱敲字母回车测试程序，再照葫芦画瓢给菜单加一个「5.按单词查意思」。', check: '体会到往自己写的项目里加新功能的成就感。' },
+        6: { time: '09:00 – 10:15', title: '【75分钟】脱稿练习：空白文件写 25 行学习时长统计', desc: '新建 study_log.py，用「四步防卡手写法」：先写 4 句中文 # 注释，再一次翻译 1 句立刻按运行，算出今天总学习分钟数并存进 txt。', check: '第一次不靠别人给骨架，独立从空文件写出能运行的程序！' },
+        7: { time: '休息日', title: '周日休息（可选：用 Python 写 1 道两数之和）', desc: '不强迫，有兴致花 20 分钟用 dict 写一遍 408/力扣第一题两数之和。', check: '保持零压力。' }
+      },
+      w3: {
+        1: { time: '09:00 – 10:30', title: '【1.5小时】多文件拆分初体验（storage.py + main.py）', desc: '把第 2 周的生词本拆成两个文件：storage.py 专管读写 JSON，main.py 专管菜单交互，用 from storage import ... 互相调用。', check: '两个文件配合运行成功，彻底看懂软件为什么分文件。' },
+        2: { time: '09:00 – 10:30', title: '【1.5小时】学会 try/except 异常处理', desc: '保护文件读取和数字输入，哪怕把 json 文件删乱或用户输入乱码，程序也能友好提示而不是红字崩溃。', check: '故意破坏输入测试，程序零崩溃。' },
+        3: { time: '09:00 – 10:30', title: '【1.5小时】搭建 venv 虚拟环境 + 安装 pytest', desc: '在项目目录执行 python3 -m venv .venv 并激活，明白环境隔离的意义，用 pip install pytest 装入第一个第三方测试库。', check: '终端前缀亮出 (.venv)，pytest --version 正常输出。' },
+        4: { time: '09:00 – 10:30', title: '【1.5小时】写 3 个最简单的自动化测试', desc: '建 test_words.py，写 3 个 assert 测试（验证添加单词后数量+1、查询不存在词返回 None），运行 pytest。', check: '终端出现绿色 3 passed！' },
+        5: { time: '09:00 – 10:30', title: '【1.5小时】给代码加上 Type Hints 类型注解', desc: '给函数参数标明类型（如 def add_word(words: dict, eng: str) -> None:），对你这种有 C 语言功底的人特别顺眼。', check: '代码清晰规范，为下个月学 FastAPI 铺好路。' },
+        6: { time: '09:00 – 10:30', title: '【1.5小时】408 算法迁移：二叉树层序遍历 + 栈括号匹配', desc: '用 Python list 和 collections.deque 重写这两道 408 经典题，对比 C 指针写法。', check: '两题本地跑通测试用例。' },
+        7: { time: '休息日', title: '周日整理目录与轻度复盘（20分钟）', desc: '整理代码文件夹，下周学习 Git 并把作品和本看板一起发到公网！', check: '轻松休整。' }
+      },
+      w4: {
+        1: { time: '09:00 – 10:30', title: '【1.5小时】Git 本地版本控制入门', desc: '学会 git init、git status、git add .、git commit -m "说明"，体会代码随时能回退的安全感。', check: 'git log 能看到至少 2 条清晰提交记录。' },
+        2: { time: '09:00 – 10:30', title: '【1.5小时】注册 GitHub + 把本看板上线到手机 5G！', desc: '建 GitHub 仓库上传本文件夹的 index.html/manifest.json/sw.js 并开启 GitHub Pages，配好云同步 Token——顺手把你健身房 5G 同步彻底搞定！', check: 'iPhone 关掉 Wi-Fi 用 5G 也能秒开成长看板并同步电脑！' },
+        3: { time: '09:00 – 10:30', title: '【1.5小时】把「命令行雅思生词本」推上 GitHub', desc: '建好 .gitignore（过滤 .venv 等），把你的生词本仓库推送上 GitHub 并写一份清晰的英文/中文 README.md。', check: 'GitHub 主页出现了你人生第一个完整工程项目！' },
+        4: { time: '09:00 – 10:30', title: '【1.5小时】独立写第二个 50 行工具「日常记账本」', desc: '完全不看骨架，用四步法写一个记开销+按分类汇总的小工具并提交 Git。', check: '证明你已经真正具备独立写小工具的能力。' },
+        5: { time: '09:00 – 10:30', title: '【1.5小时】刷 2 道力扣基础题（哈希表 + 双指针）', desc: '完成「字母异位词分组」和「盛最多水的容器」，注释写清时间复杂度。', check: '提交全部 Accepted。' },
+        6: { time: '09:00 – 10:30', title: '【1.5小时】第 1 个月能力验收小测', desc: '从空文件夹开始，45 分钟内独立完成：建 venv → 写一个小脚本+2个测试 → git 提交。', check: '顺利过关，正式毕业告别新手期！' },
+        7: { time: '休息日', title: '周日休整 + 申请一个大模型 API Key 备下周用', desc: '彻底放松半天，准备下个月正式写出你的第一个 AI 应用！', check: 'API Key 妥善保存。' }
+      },
+      w5_6: {
+        1: { time: '09:00 – 11:00', title: '【2小时】HTTP 请求 + 用 .env 安全管理 API Key', desc: '对应 408 计网理解 HTTP POST/JSON，用 python-dotenv 读取 .env（绝对不上传 GitHub），收到大模型返回的第一句回复。', check: '终端打印出大模型回复且 .env 已进 .gitignore。' },
+        2: { time: '09:00 – 11:15', title: '【2.2小时】开发「雅思作文逐句批改脚本」', desc: '读入本地 essay.txt 发给大模型，设计严密 Prompt 让它只挑语法错误与中式表达，自动输出保存成 Markdown 修改报告。', check: '用来批改自己写的雅思作文，真的实用！' },
+        3: { time: '09:00 – 11:15', title: '【2.2小时】Pydantic 结构化 JSON 强校验与重试', desc: '约束模型返回固定 JSON Schema，用 Pydantic BaseModel 解析；若偶尔吐错格式自动重试一次。', check: '拿到的是干净结构化对象，程序不因模型格式抽风崩掉。' },
+        4: { time: '09:00 – 11:00', title: '【2小时】asyncio 异步并发实战（对应 OS 协程）', desc: '用 async/await 同时并发处理 3 段文本批改，实测对比串行和并发耗时。', check: '实测并发速度明显快于串行。' },
+        5: { time: '09:00 – 11:00', title: '【2小时】加入日志 logging 与 Token 成本统计', desc: '统计每次调用的 Prompt/Completion Token 与耗时，培养工程可观测习惯。', check: '清晰输出单次调用耗时与 Token 消耗。' },
+        6: { time: '09:00 – 11:00', title: '【2小时】1 道力扣中等题 + 推送项目上 GitHub', desc: '做 1 道滑动窗口/BFS 题，整理作文批改 CLI 推上 GitHub（检查绝无秘钥泄露）。', check: '仓库文档清晰、运行顺畅。' },
+        7: { time: '休息日', title: '周日休整 + 泛读 1 篇英文官方 API 文档', desc: '养成直接读英文一手技术文档的语感。', check: '保持节奏。' }
+      },
+      w7_8: {
+        1: { time: '09:00 – 11:30', title: '【2.5小时】FastAPI 起步与 Swagger /docs 在线测试', desc: '把作文批改脚本包装成标准 Web 接口（POST /reviews、GET /health），在浏览器 /docs 测试调用。', check: '从本地脚本进化成标准后端 API 服务！' },
+        2: { time: '09:00 – 11:30', title: '【2.5小时】SQLite 数据库建表与历史查询', desc: '建表存储每次提交的作文、批改 JSON 和时间戳，实现 GET /reviews 查历史记录。', check: '重启服务后历史批改记录依然完好。' },
+        3: { time: '09:00 – 11:30', title: '【2.5小时】SSE 流式输出实战（打字机效果原理）', desc: '实现 POST /chat/stream 流式接口，理解大模型逐字返回的底层 HTTP 机制。', check: '用 curl -N 看到实时逐段流式返回。' },
+        4: { time: '09:00 – 11:30', title: '【2.5小时】Dockerfile 容器化一键打包', desc: '编写 Dockerfile 与 docker-compose.yml，实现跨电脑一键启动你的后端与数据库。', check: 'docker build 并成功运行访问接口。' },
+        5: { time: '09:00 – 11:15', title: '【2.2小时】后端 TestClient 自动化接口测试', desc: '用 FastAPI TestClient 配合 pytest 测试正常提交、空内容 422 拦截和超长输入处理。', check: '后端测试集全部通过。' },
+        6: { time: '09:00 – 11:15', title: '【2.2小时】1 道力扣题 + 联调单页前端演示', desc: '做 1 道动态规划/图题；做一个极简 HTML 页面连上你的 FastAPI 流式接口并录 1 分钟演示。', check: '拥有人生第一个全链路 AI 后端代表作！' },
+        7: { time: '休息日', title: '周日休整 + 更新中英文简历与 GitHub', desc: '把刚完成的后端项目写进简历。', check: '充好电迎战第 3 个月。' }
+      },
+      w9_12: {
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Transformer 直觉 + RAG 文档切分', desc: '看 Andrej Karpathy 英文公开课搞懂 Token/Attention/幻觉；对长 PDF（如企业 HR 手册或 408 笔记）做 Chunking 切分入向量库。', check: '能准确检索出问题对应的前 3 段原文。' },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】BM25 + 向量混合检索与 Rerank 重排', desc: '解决纯向量搜不准编号和专有名词的问题，合并关键词检索并附带原文页码引用溯源。', check: '专有名词和条款查询准确率显著提高。' },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】搭建 AI 量化评测集（Evaluation）', desc: '准备 20 个测试问题，写评测脚本对比纯向量 vs 混合检索的命中率与延迟，生成对比表。', check: '拿出实打实评测数据，这是工程师和玩具玩家的分水岭。' },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + 408 高频工程面经', desc: '保持算法手感，结合 408 复习 TCP/HTTP、进程线程协程、数据库索引等面试核心。', check: '能结合自己项目聊清楚底层原理。' },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】春招投递实战与简历迭代', desc: '针对性投递 AI 应用开发、Python 后端、数据自动化与外企/出海初级岗，记录面试反馈。', check: '用真实市场反馈倒逼查漏补缺。' },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】RAG 系统收尾与英文 README 完善', desc: '整理架构图、评测结果表格，推送上 GitHub。', check: '别人照文档能一键复现。' },
+        7: { time: '休息日', title: '周日完全休息与复盘', desc: '保持可持续的长期巡航节奏。', check: '不透支精力。' }
+      },
+      w13_16: {
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】纯 Python 手写 ReAct Agent 核心循环', desc: '不用重型框架，原生手写 while loop + Tool Calling，让模型自主查库、算数据并输出 Thought/Action/Observation。', check: '彻底看透市面上一切 Agent 框架的底层循环。' },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Agent 上下文压缩与长期记忆', desc: '实现滑动窗口上下文裁剪 + 长期偏好入库，避免 Token 费用爆炸和遗忘关键指令。', check: '多轮长任务记忆稳健且成本可控。' },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】MCP (Model Context Protocol) 实战', desc: '编写一个标准 MCP Server，让 Agent 安全、规范地连接本地 SQLite 数据库和文件系统。', check: '工具权限清晰可控。' },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】LangGraph 状态机与人工审批节点', desc: '管理复杂多步状态转移，在高风险操作前设计 Human-in-the-Loop 等待人工确认后再执行。', check: '支持中断恢复与安全兜底。' },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + AI Coding 协作与 Code Review', desc: '用现代 AI 编程工具加速写单测与重构，同时严格自己审查每一行安全与边界问题。', check: '驾驭工具提效而非被工具带着跑。' },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】春招模拟面试与架构图讲解', desc: '练习画图讲清并发限流、大模型超时重试与 Agent 失败兜底设计。', check: '表达逻辑严密。' },
+        7: { time: '休息日', title: '周日完全休息', desc: '蓄力进入王牌复合项目阶段。', check: '放松身心。' }
+      },
+      w17_24: {
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】王牌项目：HR+AI 智能招聘与合规 Agent', desc: '发挥你的人资+408+AI 复合壁垒：简历多格式提取 + JD 混合检索 + 面试追问 + 人工复核闭环。', check: '把本科专业彻底转化为独家业务理解优势。' },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】防偏见规则工具与原文依据溯源', desc: '确保评分屏蔽年龄/性别等违规偏见，每一项匹配分都能回溯简历原文证据。', check: '合规可解释，非常契合海外和外企审美。' },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】30 条自动化评测与成本耗时优化', desc: '跑通 30 份模拟简历与复杂提问评测，统计任务成功率、工具误调率和单次 Token 成本。', check: '输出专业量化报表放进简历与 GitHub。' },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】全英文 README、架构图与一键部署', desc: '打磨专业英文文档、Mermaid 架构图和 2 分钟英文演示录屏。', check: '未来申海外项目或外企面试的王牌名片。' },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】英文技术项目口述（STAR 法则）', desc: '用英文脱稿练熟 3 分钟讲清两个核心项目遇到的最大 Bug 及排查解决思路。', check: '中英文技术表达同样自信顺畅。' },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】毕业手续收尾 + Offer 跟进 + 力扣保持', desc: '2027 夏天稳稳拿毕业证入职，开启“靠自己攒钱 + 雅思冲 7.0+”的下一程！', check: '底气十足，准备就绪。' },
+        7: { time: '休息日', title: '周日休整与阶段复盘', desc: '回顾半年走来的每一步，踏实向前。', check: '稳扎稳打。' }
+      }
+    };
+
+    // ================= 2. 雅思（4级从易到难 -> 慢慢稳定） =================
+    const IELTS_BY_TIER = {
+      L1: {
+        1: { time: '20:00 – 20:35', title: '【35分钟】听力极简精听：只做半个 Part 1（前5题）', desc: '选《剑雅12》最简单的 Part 1 对话，只听前 5 题！盲听做题 → 逐句复述 2~3 遍 → 对原文红笔圈出生词/连读 → 跟读 1 遍。今天这就够了！', check: '量少但吃透，听完不觉得头大、明天还愿意打开。' },
+        2: { time: '20:00 – 20:35', title: '【35分钟】阅读无压精读：不计时，只读半篇（2~3段）', desc: '挑 1 篇剑雅阅读前两三段，慢慢读懂大意，只做对应的 4~5 道题，在笔记本记下 5 组「题干词 ↔ 原文同义替换」。', check: '彻底弄懂这几句，不赶速度不焦虑。' },
+        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰 + 写作改写 3 个句子', desc: '选 1 个极简单的 Part 1 问题（如家乡/爱好），打开手机录音硬着头皮讲满 45~60 秒；另外抄 3 个高分例句并套着自己改写 3 句。', check: '先突破“张嘴录音不尴尬”的第一道心理关！' },
+        4: { time: '20:00 – 20:35', title: '【35分钟】听力精听 Part 1 后半（5题）+ 150词短读', desc: '精听周一剩下的 5 道题并跟读 1 遍；顺便读一段 150 词的 BBC 新闻或短英文技术简介，记 5 个实用词。', check: '每天轻松保持英文接触不断线。' },
+        5: { time: '20:00 – 20:35', title: '【35分钟】阅读读完剩下半篇 + 口语再录 60 秒', desc: '把周二剩下的半篇阅读做完、补 5 组同义替换；口语换 1 个日常话题录 60 秒并回听一遍。', check: '两周就能攒下第一批 30+ 组同义替换。' },
+        6: { time: '20:00 – 20:40', title: '【40分钟】写作启蒙：只列 3 行提纲 + 写 1 个小段落', desc: '还不写整篇作文！挑 1 道大作文题，写下立场 + 2 个理由（3 行提纲），只把其中 1 个理由扩写成 4~5 句英文，发给 AI 挑语法毛病。', check: '这 5 句话没有单复数和时态硬伤就算大成功！' },
+        7: { time: '20:00 – 20:20', title: '【20分钟】轻松泛听：看 1 集喜欢的英文短视频', desc: '看 15 分钟 YouTube 科技/生活频道（开英文字幕），顺眼过一遍本周生词。', check: '让英语和开心绑定在一起。' }
+      },
+      L2: {
+        1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1 或 Part 2（10题）', desc: '完整精听 10 道题：盲听做题 → 逐句听写/复述（最多4遍）→ 红笔标连读与漏词 → 脱稿跟读 2 遍。', check: '量翻倍到完整一个 Section，闭眼再听能反应出绝大部分词。' },
+        2: { time: '20:00 – 21:00', title: '【60分钟】阅读升级：完整 1 篇（25分钟内）+ 同义替换表', desc: '开始整篇做 13~14 题（放宽到 25 分钟，先求准再求快），做完整理同义替换表，并手动拆解 2 句长难句。', check: '每道错题都标清错因（定位错 / 长难句看反 / 没认出替换）。' },
+        3: { time: '20:00 – 20:55', title: '【55分钟】口语 1.5 分钟 + 写作完整小作文 Task 1', desc: '口语用 PREP 结构（观点-原因-例子-总结）对着关键词录满 1.5 分钟并重录第 2 遍；写作完成 1 篇完整图表小作文（放宽至 30 分钟）。', check: '小作文能准确描述上升/下降/占比对比，数据不写错。' },
+        4: { time: '20:00 – 20:55', title: '【55分钟】听力精听完整 Part 2 + 外刊短文精读', desc: '开始熟悉独白类 Part 2（地图/介绍题），精听跟读；精读 300 词《经济学人》或英文技术博客摘录 5 个地道短语。', check: '适应单人较长语段不走神。' },
+        5: { time: '20:00 – 20:55', title: '【55分钟】阅读完整 1 篇（25分钟内）+ 口语 3 问', desc: '继续巩固完整单篇阅读和同义替换本；口语连答 3 个 Part 1 问题录音自查。', check: '单篇阅读错题开始稳定减少。' },
+        6: { time: '20:00 – 21:00', title: '【60分钟】写作：写大作文 2 个完整主体段并重写', desc: '挑 1 道 Task 2 题目，写出 2 个完整主体段（约 180 词）→ 自查语法 → AI 逐句纠中式英语 → 自己重写 1 遍。', check: '段落中心句明确、有因果推演，不凑空话。' },
+        7: { time: '20:00 – 20:30', title: '【30分钟】泛听技术播客 + 周词复盘', desc: '看 20 分钟英文公开课或播客，过一遍本周生词本和同义替换表。', check: '轻松巩固。' }
+      },
+      L3: {
+        1: { time: '19:45 – 21:05', title: '【80分钟】听力进阶：攻克 Part 3 学术讨论原速精听', desc: '重点突破多人学术讨论与态度转折（Part 3），逐句精听跟读 + 复习同义替换生词。', check: '能听清说话人先肯定后转折的真实态度。' },
+        2: { time: '19:45 – 21:10', title: '【85分钟】阅读严格限时 20 分钟 1 篇 + 口语 20m', desc: '严格按考场速度 20 分钟做完 1 篇高难阅读（配对题/T-F-NG），深度复盘同义替换；随后完成 1 轮 Part 2 口语录音。', check: '20 分钟内做完且正确率稳步向 11/13 迈进。' },
+        3: { time: '19:45 – 21:10', title: '【85分钟】口语完整 Part 2（2分钟）+ 小作文计时', desc: 'Part 2 话题卡 1 分钟只写 5 个关键词 → 脱口讲满 2 分钟 → 回听揪卡顿重录；20 分钟完成 1 篇小作文并批改。', check: 'Part 2 能不背模板流畅说满 2 分钟。' },
+        4: { time: '19:45 – 21:05', title: '【80分钟】听力 Part 4 学术讲座精听 + 外刊精读', desc: '攻克 Part 4 填空题（抓信号词与单复数拼写），配合精读 1 篇完整英文外刊/AI 博客。', check: 'Part 4 填空拼写和单复数准确率大幅提高。' },
+        5: { time: '19:45 – 21:10', title: '【85分钟】阅读严格限时 20 分钟 1 篇 + 口语追问 Part 3', desc: '限时单篇阅读复盘；练 3 道 Part 3 深度追问答法（先给总观点再分两面讨论）。', check: '遇到抽象问题有框架可聊不冷场。' },
+        6: { time: '19:45 – 21:15', title: '【90分钟】完整大作文 Task 2（40分钟写 + 50分钟精改重写）', desc: '按 40 分钟计时写完 250+ 词完整大作文 → 自查 → AI 逐句批改 → 对照 8 分范文重写 1 遍！', check: '形成自己的高分论证节奏，逻辑清晰无硬伤。' },
+        7: { time: '20:00 – 20:40', title: '【40分钟】无字幕/英文字幕英文视频 + 周复盘', desc: '听 Andrej Karpathy 或海外开发者访谈，复盘本周错题。', check: '开始真正用英语吸收专业知识。' }
+      },
+      L4: {
+        1: { time: '19:45 – 21:15', title: '【稳定 90分钟】听力套题计时/精听 + 20m 口语保持', desc: '进入稳态巡航：按机考节奏练 2 个 Section（重点 Part 3/4）并精复错题；保持每天 20 分钟开口不断线。', check: '听力稳定 7.0~7.5+ 水准。' },
+        2: { time: '19:45 – 21:15', title: '【稳定 90分钟】阅读限时 1~2 篇 + 职场英文表达积累', desc: '严格 20 分钟/篇稳住阅读速度与正确率；同步积累英文技术简历与项目描述地道动词。', check: '阅读稳定 7.0~7.5+ 水准。' },
+        3: { time: '19:45 – 21:15', title: '【稳定 90分钟】小作文 20m + 口语全套模拟（P1+P2+P3）', desc: '模拟完整 12 分钟口语考场对话并录音复盘，外加 1 篇 20 分钟计时小作文。', check: '面对突发话题依然自然从容。' },
+        4: { time: '19:45 – 21:15', title: '【稳定 90分钟】听力精复 + 英文技术/行业深度阅读', desc: '查漏补缺弱项题型，并用英语直接读 AI 论文摘要或官方文档。', check: '备考与专业信息获取完全融合。' },
+        5: { time: '19:45 – 21:15', title: '【稳定 90分钟】阅读限时巩固 + 英文行为面试口述', desc: '做完限时阅读后，用英文练习 1 个海外求职 Behavioral 问题（STAR 结构）。', check: '为雅思 7.0+ 和未来海外面试双线铺路。' },
+        6: { time: '19:30 – 21:15', title: '【稳定 105分钟】机考全真模拟（听力+阅读 或 大小作文60m）', desc: '每周六交替进行「听+读全真机考」或「大小作文 60 分钟限时模考」并认真复盘改写。', check: '提前适应机考打字与屏幕高亮，上考场像平时练习一样稳。' },
+        7: { time: '20:00 – 20:35', title: '【稳定 35分钟】轻松泛听 + 下周微调', desc: '看喜欢的英文频道，不过度紧绷，保证长期能坚持一整年。', check: '把英语真正变成日常习惯。' }
+      }
+    };
+
+    // ================= 3. 健身房新手最受欢迎高效率动作 + 跑步（4级从易到难 -> 稳定） =================
+    const WORKOUT_BY_TIER = {
+      L1: {
+        1: { time: '17:15 – 17:55', short: '健身房全身适应 A（固定器械 40m）', title: '【40分钟｜新手最稳】全身固定器械适应 A（轻重量找发力感）', desc: '【热身 5m】慢走+肩髋绕环。\n【新手最受欢迎 4 大高效固定器械】（轨迹固定最安全，选能轻松做 15 次的轻重量，每组休 90 秒）：\n1. 坐姿推胸机（练胸/三头）：3 组 × 12~15 次\n2. 高位下拉（练背宽王牌）：3 组 × 12~15 次（别耸肩，沉肩拉向锁骨）\n3. 倒蹬机 Leg Press（高效练臀腿不伤腰）：3 组 × 12~15 次（膝盖别完全锁死）\n4. 平板支撑（核心）：2 组 × 30~45 秒\n*(暂未去健身房平替：上斜俯卧撑 + 弹力带划船 + 徒手深蹲)*', check: '第 1~2 周绝对不要追求力竭！练完微热微酸、明天还能正常走路就是最佳强度。' },
+        2: { time: '休息恢复', short: '休息日（缓解新手酸痛）', title: '【完全休息】肌肉适应与酸痛恢复日', desc: '刚开始进健身房前 2 周，给肌肉 24~48 小时充分修复非常关键。晚饭后散步 20 分钟促进血液循环即可。', check: '明天双腿和上肢轻松许多，不会因过累劝退。' },
+        3: { time: '17:15 – 17:55', short: '30分钟轻松慢跑（Zone 2）', title: '【40分钟】你最熟悉的 30 分钟 Zone 2 轻松慢跑', desc: '【热身 5m】踝关节绕环 + 高抬腿 20 秒 + 快走 2 分钟。\n【正式】户外或跑步机轻松慢跑 30 分钟（配速放慢到「边跑能顺畅说完整句话」，心率 125~145 bpm）。\n【拉伸 5m】小腿推墙 + 大腿前侧拉伸。', check: '跑完神清气爽而不是瘫倒在地，这是给大脑供氧最好的方式。' },
+        4: { time: '休息恢复', short: '休息日（肩颈拉伸）', title: '【完全休息】日常步行 7000 步 + 久坐肩颈拉伸', desc: '不做专项训练，睡前花 5 分钟做门框扩胸拉伸，缓解写代码/看书久坐僵硬。', check: '精力满格迎接周五训练。' },
+        5: { time: '17:15 – 17:55', short: '健身房全身适应 B（固定器械 40m）', title: '【40分钟｜新手最稳】全身固定器械适应 B（背、肩、腿后侧）', desc: '【热身 5m】动态活动关节。\n【4 大新手高性价比固定器械】（轻重量稳控，组间休 90 秒）：\n1. 坐姿器械划船（治驼背厚背王牌）：3 组 × 12~15 次（向后夹紧肩胛骨）\n2. 坐姿器械推肩（安全练饱满肩部）：3 组 × 12~15 次\n3. 俯卧腿弯举（补齐大腿后侧，保护跑步膝盖）：3 组 × 12~15 次\n4. 坐姿腿屈伸（强化大腿前侧）：2 组 × 12~15 次\n5. 卷腹机或垫上死虫式：2 组 × 12 次', check: '每个动作下放放慢到 2 秒，感受肌肉收缩而不是靠惯性甩重量。' },
+        6: { time: '17:15 – 17:55', short: '30分钟有氧（慢跑或爬坡快走）', title: '【40分钟】趣味有氧：30 分钟慢跑 或 跑步机坡度快走', desc: '二选一（看当天心情和腿部状态）：\n• 选 A：户外轻松慢跑 30 分钟（约 4 公里）；\n• 选 B：健身房跑步机坡度快走（坡度 6~8，速度 4.5~5.2 km/h，走 30 分钟，超级燃脂且完全不伤膝盖！）。\n练后拉伸 8 分钟。', check: '微微出汗、心肺舒畅，养成周末也动起来的惯性。' },
+        7: { time: '休息恢复', short: '完全休息日', title: '【完全休息】睡足 8 小时 + 备下周优质蛋白食材', desc: '顺便买好鸡蛋、牛奶、鸡胸肉/瘦牛肉或鱼虾，让身体有原料修复肌肉。', check: '下周能量拉满。' }
+      },
+      L2: {
+        1: { time: '17:10 – 18:00', short: '上肢力量（器械+哑铃）+ 15m爬坡', title: '【50分钟】上肢入门分化（加入人气高效哑铃与体态神动作）', desc: '【热身 5m】肩袖激活。\n【动作】（组间休 90 秒，每组留 2 次余力）：\n1. 哑铃平板卧推（最受欢迎练胸王牌，对肩友好）：3 组 × 10~12 次\n2. 高位下拉（宽距练背）：3 组 × 10~12 次\n3. 坐姿器械划船（中背厚度）：3 组 × 10~12 次\n4. 哑铃侧平举（拉宽肩线、穿衣最好看）：3 组 × 12~15 次（用小重量别耸肩！）\n5. 绳索面拉 Face Pull（电脑族治圆肩驼背神动作）：3 组 × 15 次\n【收尾有氧】跑步机坡度快走 15 分钟。', check: '哑铃卧推感受胸肌发力，侧平举和面拉用轻重量做标准。' },
+        2: { time: '17:10 – 17:55', short: '35分钟 Zone 2 慢跑', title: '【45分钟】35 分钟 Zone 2 稳态慢跑（比 L1 温和加 5 分钟）', desc: '热身 5m → 稳定慢跑 35 分钟（依然保持能顺畅说完整句话的配速）→ 跑后拉伸 8m。', check: '感觉比第 1 周跑得更轻松、呼吸更稳。' },
+        3: { time: '休息恢复', short: '休息日（主动恢复）', title: '【完全休息】散步 + 拉伸恢复', desc: '周中休整一天，让神经与肌肉充分吸收前两天的训练刺激。', check: '精力充沛。' },
+        4: { time: '17:10 – 18:00', short: '下肢力量（高脚杯深蹲+器械）', title: '【50分钟】下肢力量 + 跑者护膝核心（解锁高脚杯深蹲）', desc: '【热身 5m】髋关节绕环 + 徒手深蹲 15 个。\n【动作】（组间休 90~120 秒）：\n1. 哑铃高脚杯深蹲（胸前抱1只哑铃，新手学深蹲姿势最标准）：3 组 × 10~12 次\n2. 倒蹬机 Leg Press：3 组 × 10~12 次\n3. 俯卧腿弯举（大腿后侧）：3 组 × 12 次\n4. 站姿/坐姿提踵（强化小腿与脚踝稳跑步）：3 组 × 15 次\n5. 核心：平板支撑 3×45秒 + 死虫式 3×10/侧。', check: '高脚杯深蹲挺胸收腹、膝盖对准脚尖，腰部完全无酸痛感。' },
+        5: { time: '休息恢复', short: '休息日', title: '【完全休息】日常步行 7000 步', desc: '今天好好专注代码和雅思，养精蓄锐准备周六训练。', check: '不疲劳堆积。' },
+        6: { time: '17:00 – 18:00', short: '上肢巩固（肩臂+背）+ 20m有氧', title: '【60分钟】上肢巩固（饱满肩臂线条）+ 20 分钟有氧', desc: '1. 坐姿器械推肩：3 组 × 10~12 次\n2. 窄距高位下拉（下背与二头）：3 组 × 10~12 次\n3. 坐姿推胸机：3 组 × 10~12 次\n4. 绳索下压（练三头）+ 哑铃弯举（练二头）超级组：各 3 组 × 12 次\n【有氧】练后 20 分钟椭圆机或慢跑 + 拉伸。', check: '开始体会到上肢充血泵感，穿衣服精神很多。' },
+        7: { time: '休息恢复', short: '完全休息日', title: '【完全休息】睡眠修复与备餐', desc: '睡足 8 小时，准备下个月解锁真正的高效增肌复合动作！', check: '恢复满格。' }
+      },
+      L3: {
+        1: { time: '17:00 – 18:05', short: '上肢 A（水平推拉）+ 20m爬坡', title: '【60分钟】上肢 A（解锁最显身材的「上斜哑铃卧推」）', desc: '【热身 5m】空杆/轻哑铃热身 2 组。\n1. 上斜哑铃卧推（30度凳，练上胸性价比之王）：4 组 × 8~12 次（休2分）\n2. 坐姿器械划船：4 组 × 8~12 次（休2分）\n3. 蝴蝶机夹胸（孤立塑胸超高效）：3 组 × 12 次\n4. 单臂哑铃划船：3 组 × 10~12 次/侧\n5. 哑铃侧平举：3 组 × 15 次\n6. 绳索下压（三头）：3 组 × 12 次\n【有氧】跑步机坡度快走 20 分钟（坡度 8，速度 4.8）。', check: '开始在手机备忘录记下每次重量，实行渐进超负荷！' },
+        2: { time: '17:00 – 18:00', short: '下肢 A（深蹲主导 + 核心）', title: '【60分钟】下肢 A（解锁史密斯/自由深蹲 + 核心）', desc: '【热身 8m】髋踝动态热身 + 轻重量 2 组。\n1. 史密斯机深蹲（或自由杠铃深蹲，新手先用史密斯极稳）：4 组 × 8~10 次（休2~3分）\n2. 倒蹬机 Leg Press：3 组 × 10~12 次\n3. 坐姿腿屈伸：3 组 × 12 次\n4. 俯卧腿弯举：3 组 × 12 次\n5. 悬垂屈膝举腿或卷腹机：3 组 × 12~15 次\n【冷身】慢走 8 分钟 + 大腿臀部拉伸。', check: '核心全程绷紧，蹲到底部稳稳站起不借力晃动。' },
+        3: { time: '17:00 – 18:00', short: '40分钟 Zone 2 慢跑 + 体态松解', title: '【55分钟】专项有氧日：40 分钟 Zone 2 慢跑 + 15 分钟拉伸', desc: '【正式】户外或跑步机轻松稳态慢跑 40 分钟（心率 125~145 bpm）。\n【体态加餐 15m】泡沫轴滚上背、门框拉伸胸肌、弓步拉伸髂腰肌（专治久坐腰痛）。', check: '心肺底子扎实起来，整周精力明显比以前好。' },
+        4: { time: '休息恢复', short: '完全休息日', title: '【完全休息】神经与肌肉恢复（步行 8000 步）', desc: '周四停练一天，让上半周疲劳清零。', check: '晚上睡眠深沉。' },
+        5: { time: '17:00 – 18:05', short: '上肢 B（垂直推拉）+ 20m慢跑', title: '【60分钟】上肢 B（解锁辅助引体向上 + 面拉）+ 20m 有氧', desc: '1. 辅助引体向上机（或宽距高位下拉）：4 组 × 8~12 次（休2分）\n2. 坐姿哑铃推举（练肩王牌）：4 组 × 8~10 次（休2分）\n3. 辅助双杠臂屈伸（或坐姿推胸机）：3 组 × 10~12 次\n4. 窄距高位下拉：3 组 × 10~12 次\n5. 绳索面拉 Face Pull：4 组 × 15 次\n6. 哑铃交替弯举（二头）：3 组 × 12 次\n【有氧】轻松慢跑或单车 20 分钟。', check: '动作全程控制节奏，肩部和背部线条开始清晰。' },
+        6: { time: '17:00 – 18:00', short: '下肢 B（RDL硬拉+分腿蹲）+ 15m间歇', title: '【60分钟】下肢 B（臀腿后链之王 RDL）+ 15 分钟间歇心肺', desc: '1. 哑铃/杠铃罗马尼亚硬拉 RDL（练臀与大腿后侧效率天花板，保持背部挺直屈髋）：4 组 × 8~10 次\n2. 保加利亚分腿蹲（徒手或手持轻哑铃，单腿练腿神动作）：3 组 × 10 次/腿\n3. 臀推机或垫上臀桥：3 组 × 12 次\n【心肺突破 15m】跑步机/动感单车/划船机间歇：热身 3m → 快冲 30 秒 + 慢休 60 秒循环 8 轮 → 冷身 3m。（腿沉就改 20m 慢跑！）', check: 'RDL 感受大腿后侧拉扯和臀部发力，下背部不代偿酸痛。' },
+        7: { time: '休息恢复', short: '完全休息日', title: '【完全休息】睡饱吃好，准备下周继续渐进！', desc: '保证每日蛋白质（约每公斤体重 1.4~1.6g）与 7.5 小时以上睡眠。', check: '状态稳定上升。' }
+      },
+      L4: {
+        1: { time: '17:00 – 18:05', short: '稳定上肢 A + 20m 爬坡快走', title: '【稳定 60分钟】上肢 A（固定黄金课表，每 2~3 周微调重量）', desc: '1. 上斜哑铃卧推 4×8~12\n2. 坐姿器械划船 4×8~12\n3. 蝴蝶机夹胸 3×12\n4. 单臂哑铃划船 3×10~12/侧\n5. 哑铃侧平举 3×15 + 绳索下压 3×12\n【有氧】坡度快走 20 分钟。\n*(巡航法则：某动作做满 12 次很轻松时，下次加 2.5kg！毕业论文最忙的那周可降成每周 3 练保底。)*', check: '不再盲目加时长，靠稳定渐进超负荷持续进步。' },
+        2: { time: '17:00 – 18:00', short: '稳定下肢 A + 核心', title: '【稳定 60分钟】下肢 A（深蹲主导 + 核心）', desc: '1. 史密斯/杠铃深蹲 4×8~10\n2. 倒蹬机 3×10~12\n3. 坐姿腿屈伸 3×12\n4. 俯卧腿弯举 3×12\n5. 悬垂举腿/卷腹机 3×15 + 慢走拉伸 8m。', check: '下肢稳健有力，久坐精力不垮。' },
+        3: { time: '17:00 – 18:00', short: '稳定 40m Zone 2 慢跑 + 拉伸', title: '【稳定 55分钟】40 分钟 Zone 2 慢跑 + 15 分钟拉伸', desc: '稳态慢跑 40 分钟（心率 125~145 bpm）+ 全身久坐松解拉伸。', check: '心肺与抗压能力保持高水准。' },
+        4: { time: '休息恢复', short: '完全休息日', title: '【完全休息】恢复日（日常步行 8000 步）', desc: '固定周中休整。', check: '保持节奏。' },
+        5: { time: '17:00 – 18:05', short: '稳定上肢 B + 20m 慢跑', title: '【稳定 60分钟】上肢 B（引体/推举/面拉）+ 20m 慢跑', desc: '1. 辅助/自重引体向上 4×8~12\n2. 坐姿哑铃推举 4×8~10\n3. 双杠臂屈伸/推胸机 3×10~12\n4. 窄距高位下拉 3×10~12\n5. 绳索面拉 4×15 + 哑铃弯举 3×12\n【有氧】轻松跑/单车 20 分钟。', check: '动作干脆利落，体态挺拔。' },
+        6: { time: '17:00 – 18:00', short: '稳定下肢 B + 15m 间歇心肺', title: '【稳定 60分钟】下肢 B（RDL+分腿蹲）+ 15 分钟间歇有氧', desc: '1. 罗马尼亚硬拉 RDL 4×8~10\n2. 保加利亚分腿蹲 3×10/腿\n3. 臀推机 3×12\n4. 划船机/单车/跑步机 15 分钟间歇（30秒快+60秒慢 × 8轮）。', check: '保持强心肺与爆发力，腿累则改慢跑。' },
+        7: { time: '休息恢复', short: '完全休息日', title: '【完全休息】彻底放松与睡眠修复', desc: '把运动彻底变成像刷牙一样自然的生活方式。', check: '身心平衡。' }
+      }
+    };
+
+    const AFTERNOON_BY_DAY = {
+      1: { time: '14:30 – 16:30', title: '毕业论文进度推进（2小时）', desc: '推进本科毕业论文文献、问卷/数据或章节撰写（稳住 2027 夏天顺利毕业底线）。', check: '每天推进一小步，绝不拖到最后赶工。' },
+      2: { time: '14:30 – 16:30', title: '学业杂务 + 浏览海外/国内岗位 JD（1.5~2小时）', desc: '处理学校教务/毕业材料，顺便看 2 个海外或国内 AI 应用岗招聘需求，明确缺什么技能。', check: '记下 2 个高频岗位关键词。' },
+      3: { time: '14:30 – 16:30', title: '毕业论文精修 + 简历持续更新（2小时）', desc: '推进论文初稿，同时维护技术简历（每做出一个小工具就写上去迭代）。', check: '简历始终处于随时可投状态。' },
+      4: { time: '14:30 – 16:30', title: '春招/实习信息排查与准备（2小时）', desc: '重点关注 2027 春招（2~4月黄金窗口）的技术、AI 应用、自动化或外企初级岗位。', check: '维护求职追踪表格。' },
+      5: { time: '14:30 – 16:30', title: '毕业论文收口与周待办清理（1.5~2小时）', desc: '按导师建议修改论文，清理本周学业杂务。', check: '周末前不留阻塞性学校任务。' },
+      6: { time: '14:30 – 16:00', title: '弹性补缺或自由安排（1.5小时）', desc: '补完本周没收尾的小事；如果都做完了，下午直接休息娱乐！', check: '张弛有度。' },
+      7: { time: '自由休息', title: '彻底休息 / 生活采买 / 见朋友', desc: '好好放松，准备下周鸡蛋牛奶等食材。', check: '充满电迎接新一周。' }
+    };
+
+    const MILESTONES = [
+      { id: 'm1', phase: 'L1 第1-2周', title: '健身房完成 4 次新手固定器械适应 + 4 次轻松跑，无运动损伤地建立运动习惯' },
+      { id: 'm2', phase: 'L1 第1-2周', title: '雅思完成剑雅 12 摸底并坚持每天 30~40 分钟零中断，开口录下第一批口语音频' },
+      { id: 'm3', phase: 'L1 第1-2周', title: '亲手跑通 step1～step4 做出第一个 80 行生词本，且脱稿写完 25 行学习时长统计' },
+      { id: 'm4', phase: 'L2 第3-4周', title: '生词本拆成多文件 + pytest 测试推上 GitHub，并把本看板上线到手机 5G 随时云同步！' },
+      { id: 'm5', phase: 'L2 第3-4周', title: '健身顺利过渡到上下肢分化（掌握哑铃卧推、高脚杯深蹲、绳索面拉与 35m 慢跑）' },
+      { id: 'm6', phase: 'L2 第3-4周', title: '雅思稳定在每天 50~60 分钟，能独立做完单篇阅读、小作文和 1.5 分钟口语' },
+      { id: 'm7', phase: 'L3 第5-8周', title: '完成大模型 API 作文批改脚本与 FastAPI + SQLite + SSE + Docker 完整后端服务' },
+      { id: 'm8', phase: 'L3 第5-8周', title: '健身解锁上下肢 4 分化复合动作（上斜卧推/史密斯深蹲/RDL硬拉）并开始记录重量进阶' },
+      { id: 'm9', phase: 'L3 第5-8周', title: '雅思达到严格 20 分钟限时单篇阅读、完整 2 分钟口语与每周 1 篇精改大作文' },
+      { id: 'm10', phase: 'L4 第9-12周', title: '吃透 RAG 混合检索与量化评测，积极推进 2027 春招投递与毕业论文定稿' },
+      { id: 'm11', phase: 'L4 第13-24周', title: '纯 Python 手写 ReAct Agent + MCP，并完成王牌复合项目「HR+AI 智能招聘与合规 Agent」' },
+      { id: 'm12', phase: 'L4 第17-24周', title: '雅思稳步冲刺 6.5 → 7.0+，2027 夏天顺利毕业开启工作攒钱与出海倒计时' }
+    ];
+
+    function parseDateLocal(str) {
+      const [y, m, d] = (str || '2026-12-28').split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function computeAutoPhase(startDateStr) {
+      const start = parseDateLocal(startDateStr);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - start) / 86400000);
+      if (diffDays < 0) return { phase: 'w1', weekNum: 1, diffDays };
+      const weekNum = Math.floor(diffDays / 7) + 1;
+      if (weekNum === 1) return { phase: 'w1', weekNum, diffDays };
+      if (weekNum === 2) return { phase: 'w2', weekNum, diffDays };
+      if (weekNum === 3) return { phase: 'w3', weekNum, diffDays };
+      if (weekNum === 4) return { phase: 'w4', weekNum, diffDays };
+      if (weekNum <= 6) return { phase: 'w5_6', weekNum, diffDays };
+      if (weekNum <= 8) return { phase: 'w7_8', weekNum, diffDays };
+      if (weekNum <= 12) return { phase: 'w9_12', weekNum, diffDays };
+      if (weekNum <= 16) return { phase: 'w13_16', weekNum, diffDays };
+      return { phase: 'w17_24', weekNum, diffDays };
+    }
+
+    const todayDefault = (() => { const d = new Date().getDay(); return d === 0 ? 7 : d; })();
+    const defaultState = {
+      activeTab: 'today',
+      selectedDay: todayDefault,
+      startDate: '2026-12-28',
+      phase: 'w1',
+      autoWeek: true,
+      updatedAt: 0,
+      dailyChecks: {},
+      milestonesDone: {}
+    };
+
+    let state = Object.assign({}, defaultState, loadLocal(STORAGE_KEY) || {});
+    if (!TECH_BY_PHASE[state.phase]) state.phase = 'w1';
+    if (state.autoWeek) {
+      state.phase = computeAutoPhase(state.startDate).phase;
+      state.selectedDay = todayDefault;
+    }
+
+    let cloudCfg = loadLocal(CLOUD_CFG_KEY) || { token: '', gistId: '' };
+    let mobileUrl = '';
+
+    function getTodayDateStr() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function mergeState(localObj, remoteObj) {
+      if (!remoteObj || typeof remoteObj !== 'object') return localObj;
+      const remoteNewer = (remoteObj.updatedAt || 0) >= (localObj.updatedAt || 0);
+      const base = remoteNewer ? Object.assign({}, defaultState, localObj, remoteObj) : Object.assign({}, defaultState, remoteObj, localObj);
+      base.dailyChecks = Object.assign({}, remoteNewer ? localObj.dailyChecks : remoteObj.dailyChecks, remoteNewer ? remoteObj.dailyChecks : localObj.dailyChecks);
+      base.milestonesDone = Object.assign({}, remoteNewer ? localObj.milestonesDone : remoteObj.milestonesDone, remoteNewer ? remoteObj.milestonesDone : localObj.milestonesDone);
+      if (!TECH_BY_PHASE[base.phase]) base.phase = 'w1';
+      return base;
+    }
+
+    async function pullFromCloud(notify = false) {
+      if (!cloudCfg.token || !cloudCfg.gistId) return false;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+          headers: { Authorization: `token ${cloudCfg.token}`, Accept: 'application/vnd.github+json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const gist = await res.json();
+        const fileObj = gist.files && gist.files['growth_progress.json'];
+        if (fileObj && fileObj.content) {
+          const remoteState = JSON.parse(fileObj.content);
+          state = mergeState(state, remoteState);
+          if (state.autoWeek) {
+            state.phase = computeAutoPhase(state.startDate).phase;
+            state.selectedDay = todayDefault;
+          }
+          saveLocal(STORAGE_KEY, state);
+        }
+        updateSyncBar('online', '☁️ 已连接 GitHub 云同步（手机 5G 与电脑随时双向同步）');
+        if (notify) showToast('已从云端同步最新进度');
+        return true;
+      } catch (err) {
+        updateSyncBar('offline', '云同步拉取失败（离线时暂存本地，有网自动续传）');
+        if (notify) showToast('云端拉取失败，请检查 Token / Gist ID 或网络');
+        return false;
+      }
+    }
+
+    async function pushToCloud() {
+      if (!cloudCfg.token || !cloudCfg.gistId) return false;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `token ${cloudCfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: { 'growth_progress.json': { content: JSON.stringify(state, null, 2) } }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncBar('online', '☁️ 云端已保存（手机 5G 与电脑随时双向同步）');
+        return true;
+      } catch (err) {
+        updateSyncBar('offline', '云同步暂存本机（联网后点刷新同步）');
+        return false;
+      }
+    }
+
+    function updateSyncBar(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const statusText = document.getElementById('syncStatusText');
+      dot.classList.toggle('offline', mode !== 'online');
+      statusText.textContent = text;
+    }
+
+    async function syncAll(notify = false) {
+      if (cloudCfg.token && cloudCfg.gistId) {
+        await pullFromCloud(notify);
+      }
+      if (isLocalServer) {
+        try {
+          const [infoRes, stateRes] = await Promise.all([
+            fetch('/api/info', { cache: 'no-store' }),
+            fetch('/api/state', { cache: 'no-store' })
+          ]);
+          if (infoRes.ok) {
+            const info = await infoRes.json();
+            mobileUrl = info.mobile_url;
+            document.getElementById('mobileUrlText').textContent = mobileUrl;
+            document.getElementById('mobileBox').classList.remove('hidden');
+          }
+          if (stateRes.ok && !(cloudCfg.token && cloudCfg.gistId)) {
+            const resJson = await stateRes.json();
+            if (resJson.state && Object.keys(resJson.state).length > 0) {
+              state = mergeState(state, resJson.state);
+              if (state.autoWeek) {
+                state.phase = computeAutoPhase(state.startDate).phase;
+                state.selectedDay = todayDefault;
+              }
+              saveLocal(STORAGE_KEY, state);
+            }
+            updateSyncBar('online', '当前为局域网同步（点上方「☁️ 手机5G云同步」即可出门用5G同步）');
+            if (notify) showToast('已刷新本地同步进度');
+          }
+        } catch (e) {
+          if (!(cloudCfg.token && cloudCfg.gistId)) {
+            updateSyncBar('offline', '离线缓存模式（数据保存在当前设备浏览器）');
+          }
+        }
+      } else if (!(cloudCfg.token && cloudCfg.gistId)) {
+        updateSyncBar('offline', '离线独立模式（点击右上角「☁️ 手机5G云同步」开启跨设备同步）');
+      }
+      renderAll();
+    }
+
+    async function persistState() {
+      state.updatedAt = Date.now();
+      saveLocal(STORAGE_KEY, state);
+      if (isLocalServer) {
+        fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        }).catch(() => {});
+      }
+      if (cloudCfg.token && cloudCfg.gistId) {
+        pushToCloud();
+      }
+    }
+
+    function getTasksForDay(dayId, phase) {
+      const tier = PHASE_META[phase].tier;
+      const tech = TECH_BY_PHASE[phase][dayId];
+      const aft = AFTERNOON_BY_DAY[dayId];
+      const fit = WORKOUT_BY_TIER[tier][dayId];
+      const ielts = IELTS_BY_TIER[tier][dayId];
+      return [
+        { slot: 'morning', tagClass: '', tag: `计算机 & AI（${tier}）`, ...tech },
+        { slot: 'afternoon', tagClass: '', tag: '毕业 & 求职', ...aft },
+        { slot: 'evening_fit', tagClass: 'fit', tag: `健身 & 有氧（${tier}）`, ...fit },
+        { slot: 'night_ielts', tagClass: 'ielts', tag: `雅思攻坚（${tier}）`, ...ielts }
+      ];
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderTabs();
+      renderDayButtons();
+      renderTodayView();
+      renderWeekTable();
+      renderMilestones();
+    }
+
+    function saveAndRender() {
+      persistState();
+      renderAll();
+    }
+
+    function renderHeaderStats() {
+      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
+      const tasks = getTasksForDay(state.selectedDay, state.phase);
+      const done = tasks.filter(t => state.dailyChecks[prefix + t.slot]).length;
+      document.getElementById('todayProgressText').textContent = `${done} / ${tasks.length}`;
+      document.getElementById('todayProgressBar').style.width = `${Math.round(done / tasks.length * 100)}%`;
+
+      const dateCounts = {};
+      Object.entries(state.dailyChecks).forEach(([k, v]) => {
+        if (!v) return;
+        const d = k.split('_')[0];
+        dateCounts[d] = (dateCounts[d] || 0) + 1;
+      });
+      document.getElementById('streakText').textContent = `${Object.values(dateCounts).filter(c => c >= 3).length} 天`;
+      const mDone = MILESTONES.filter(m => state.milestonesDone[m.id]).length;
+      document.getElementById('milestoneCountMini').textContent = `${mDone}/${MILESTONES.length}`;
+
+      document.getElementById('startDateInput').value = state.startDate;
+      const info = computeAutoPhase(state.startDate);
+      const cdEl = document.getElementById('startCountdownText');
+      if (info.diffDays < 0) {
+        cdEl.textContent = `距开工还有 ${-info.diffDays} 天（当前预览 L1 第1周）`;
+      } else {
+        cdEl.textContent = `已进行第 ${info.weekNum} 周 · 按日期自动推进`;
+      }
+      document.getElementById('phaseSelect').value = state.phase;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      ['today', 'ramp', 'howcode', 'week', 'milestones'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== state.activeTab);
+      });
+    }
+
+    function renderDayButtons() {
+      const box = document.getElementById('dayButtons');
+      box.innerHTML = DAYS.map(d =>
+        `<button data-day="${d.id}" class="${d.id === state.selectedDay ? 'active' : ''}">${d.label}${d.id === todayDefault ? ' · 今天' : ''}</button>`
+      ).join('');
+      box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.selectedDay = Number(b.dataset.day);
+        state.autoWeek = false;
+        saveAndRender();
+      }));
+      const cur = DAYS.find(d => d.id === state.selectedDay);
+      document.getElementById('todayThemeBadge').textContent = `${PHASE_META[state.phase].name} · ${cur.label}`;
+    }
+
+    function renderTodayView() {
+      const meta = PHASE_META[state.phase];
+      const info = computeAutoPhase(state.startDate);
+      const explain = document.getElementById('cycleExplainBanner');
+      const lead = info.diffDays < 0
+        ? `<strong>下周一（${state.startDate}）正式开工：</strong>`
+        : `<strong>第 ${info.weekNum} 周进行中：</strong>`;
+      explain.innerHTML = `${lead}当前处于 <strong>${meta.name}</strong>（${meta.levelDesc}）。三线均遵循「从易到难 → 慢慢稳定」节奏，每天勾选按日期独立保存。`;
+
+      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
+      const box = document.getElementById('todayTasksContainer');
+      box.innerHTML = getTasksForDay(state.selectedDay, state.phase).map(t => {
+        const checked = !!state.dailyChecks[prefix + t.slot];
+        return `
+          <div class="card task-card ${checked ? 'done' : ''}">
+            <input type="checkbox" data-slot="${t.slot}" ${checked ? 'checked' : ''} />
+            <div class="task-body">
+              <div class="task-meta">
+                <span class="tag ${t.tagClass}">${t.tag}</span>
+                <span class="time mono">${t.time}</span>
+              </div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-desc">${t.desc}</div>
+              <div class="task-check"><strong>验收标准：</strong>${t.check}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+        state.dailyChecks[prefix + cb.dataset.slot] = cb.checked;
+        saveAndRender();
+      }));
+    }
+
+    function renderWeekTable() {
+      const meta = PHASE_META[state.phase];
+      document.getElementById('weekTablePhaseLabel').textContent = meta.name;
+      const tbody = document.getElementById('weekTableBody');
+      tbody.innerHTML = DAYS.map(d => `
+        <tr class="clickable" data-jump="${d.id}">
+          <td><strong>${d.label}</strong></td>
+          <td>${TECH_BY_PHASE[state.phase][d.id].title}</td>
+          <td>${AFTERNOON_BY_DAY[d.id].title}</td>
+          <td><strong>${WORKOUT_BY_TIER[meta.tier][d.id].short}</strong></td>
+          <td>${IELTS_BY_TIER[meta.tier][d.id].title}</td>
+        </tr>
+      `).join('');
+      tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => {
+        state.selectedDay = Number(tr.dataset.jump);
+        state.activeTab = 'today';
+        state.autoWeek = false;
+        saveAndRender();
+      }));
+    }
+
+    function renderMilestones() {
+      const box = document.getElementById('milestonesContainer');
+      box.innerHTML = MILESTONES.map(m => `
+        <label class="milestone-item">
+          <input type="checkbox" data-mid="${m.id}" ${state.milestonesDone[m.id] ? 'checked' : ''} />
+          <div><span class="tag" style="margin-right:8px;">${m.phase}</span><span>${m.title}</span></div>
+        </label>
+      `).join('');
+      box.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+        state.milestonesDone[cb.dataset.mid] = cb.checked;
+        saveAndRender();
+      }));
+    }
+
+    // Cloud modal events
+    const cloudModal = document.getElementById('cloudModal');
+    document.getElementById('cloudBtn').addEventListener('click', () => {
+      document.getElementById('gistTokenInput').value = cloudCfg.token || '';
+      document.getElementById('gistIdInput').value = cloudCfg.gistId || '';
+      document.getElementById('cloudModalStatus').textContent = cloudCfg.gistId
+        ? `当前已绑定私有 Gist ID：${cloudCfg.gistId}`
+        : '当前尚未绑定云端存档。具体 3 分钟配置图文见文件夹里的「手机随时同步指南.md」。';
+      cloudModal.classList.remove('hidden');
+    });
+    document.getElementById('closeCloudModal').addEventListener('click', () => cloudModal.classList.add('hidden'));
+
+    document.getElementById('createGistBtn').addEventListener('click', async () => {
+      const token = document.getElementById('gistTokenInput').value.trim();
+      if (!token) { showToast('请先粘贴 GitHub Token（带 gist 权限）'); return; }
+      document.getElementById('cloudModalStatus').textContent = '正在创建私有云端存档...';
+      try {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: {
+            Authorization: `token ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: '2027 Growth Plan Sync State (Private)',
+            public: false,
+            files: { 'growth_progress.json': { content: JSON.stringify(state, null, 2) } }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const created = await res.json();
+        cloudCfg = { token, gistId: created.id };
+        saveLocal(CLOUD_CFG_KEY, cloudCfg);
+        document.getElementById('gistIdInput').value = created.id;
+        document.getElementById('cloudModalStatus').textContent = `创建成功！请把该 Gist ID 同步填到手机端：${created.id}`;
+        updateSyncBar('online', '☁️ 已连接 GitHub 云同步（手机 5G 与电脑随时双向同步）');
+        showToast('私有云端存档创建成功！');
+      } catch (e) {
+        document.getElementById('cloudModalStatus').textContent = '创建失败：请检查 Token 是否勾选了 gist 权限及网络是否通畅。';
+      }
+    });
+
+    document.getElementById('saveCloudBtn').addEventListener('click', async () => {
+      const token = document.getElementById('gistTokenInput').value.trim();
+      const gistId = document.getElementById('gistIdInput').value.trim();
+      if (!token || !gistId) {
+        showToast('请填全 Token 和 Gist ID（第一次请点「首次创建」）');
+        return;
+      }
+      cloudCfg = { token, gistId };
+      saveLocal(CLOUD_CFG_KEY, cloudCfg);
+      const ok = await pullFromCloud(false);
+      if (ok) {
+        await pushToCloud();
+        renderAll();
+        cloudModal.classList.add('hidden');
+        showToast('云同步绑定并双向合并完成！');
+      }
+    });
+
+    document.getElementById('clearCloudBtn').addEventListener('click', () => {
+      cloudCfg = { token: '', gistId: '' };
+      saveLocal(CLOUD_CFG_KEY, cloudCfg);
+      document.getElementById('gistTokenInput').value = '';
+      document.getElementById('gistIdInput').value = '';
+      document.getElementById('cloudModalStatus').textContent = '已断开云同步（本机记录不受影响）。';
+      syncAll(false);
+    });
+
+    // Global UI controls
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.tab;
+      saveAndRender();
+    }));
+    document.getElementById('phaseSelect').addEventListener('change', e => {
+      state.phase = e.target.value;
+      state.autoWeek = false;
+      saveAndRender();
+    });
+    document.getElementById('startDateInput').addEventListener('change', e => {
+      if (!e.target.value) return;
+      state.startDate = e.target.value;
+      state.autoWeek = true;
+      state.phase = computeAutoPhase(state.startDate).phase;
+      saveAndRender();
+      showToast('已更新开工日期并自动匹配阶段');
+    });
+    document.getElementById('backToAutoBtn').addEventListener('click', () => {
+      state.autoWeek = true;
+      state.phase = computeAutoPhase(state.startDate).phase;
+      state.selectedDay = todayDefault;
+      state.activeTab = 'today';
+      saveAndRender();
+      showToast('已切回今日与当前周次');
+    });
+    document.getElementById('refreshSyncBtn').addEventListener('click', () => syncAll(true));
+    document.getElementById('copyMobileBtn').addEventListener('click', async () => {
+      if (!mobileUrl) return;
+      try {
+        await navigator.clipboard.writeText(mobileUrl);
+        showToast('已复制同 Wi-Fi 网址');
+      } catch (e) {
+        showToast('请手动复制：' + mobileUrl);
+      }
+    });
+    document.getElementById('resetTodayBtn').addEventListener('click', () => {
+      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
+      ['morning', 'afternoon', 'evening_fit', 'night_ielts'].forEach(s => delete state.dailyChecks[prefix + s]);
+      saveAndRender();
+      showToast('已重置当前日勾选');
+    });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `growth_plan_backup_${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出备份文件');
+    });
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = mergeState(defaultState, JSON.parse(reader.result));
+          saveAndRender();
+          showToast('进度已恢复');
+        } catch (err) {
+          showToast('JSON 格式有误');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderAll();
+    syncAll(false);
+  </script>
+</body>
+</html>
