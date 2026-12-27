@@ -2,10 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="成长看板" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <title>2027 成长与出海看板</title>
   <style>
@@ -244,7 +248,7 @@
     .task-inner { flex: 1; min-width: 0; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
     .task-head { display: flex; align-items: flex-start; gap: 12px; }
 
-    /* Custom Smooth Circular Checkbox */
+    /* Custom Smooth Circular Checkbox (44x44px iOS Touch Target) */
     .check-wrap {
       width: 22px;
       height: 22px;
@@ -258,6 +262,12 @@
       margin-top: 2px;
       transition: all 0.16s ease;
       background: transparent;
+      position: relative;
+    }
+    .check-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -11px;
     }
     .check-wrap.checked {
       background: var(--ok);
@@ -471,6 +481,103 @@
       white-space: nowrap;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+    /* iOS Native Bottom Tab Bar & Responsive Mobile Refinements */
+    .mobile-cards { display: none; }
+    .sheet-handle { display: none; width: 38px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: -4px auto 4px; }
+    .ios-tabbar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.84);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ios-tabbar { background: rgba(20, 25, 35, 0.86); }
+    }
+    .ios-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .ios-tab-btn:active { transform: scale(0.94); }
+    .ios-tab-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .ios-tab-btn.active { color: var(--primary); }
+
+    .m-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .m-card.clickable { cursor: pointer; }
+    .m-card.clickable:active { transform: scale(0.99); }
+    .m-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m-card-row { font-size: 12px; color: var(--text-2); display: flex; gap: 6px; line-height: 1.45; }
+    .m-card-row strong { color: var(--text); flex-shrink: 0; }
+
+    @media (max-width: 640px) {
+      body {
+        padding: max(12px, env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom));
+      }
+      .app { gap: 12px; }
+      .topbar { gap: 8px; }
+      .brand h1 { font-size: 17px; }
+      .brand-sub { font-size: 11px; }
+      .btn { height: 34px; padding: 0 10px; font-size: 12px; }
+      .summary-card { padding: 13px 12px; gap: 10px; }
+      .metric-val { font-size: 16px; }
+      .week-strip { gap: 4px; }
+      .day-pill { height: 52px; border-radius: 11px; gap: 2px; font-size: 12px; }
+      .day-sub { font-size: 10px; }
+      .segmented { display: none; }
+      .ios-tabbar { display: grid; }
+      .desktop-table { display: none; }
+      .mobile-cards { display: flex; }
+      .task-inner { padding: 13px 13px; gap: 9px; }
+      .task-title { font-size: 14.5px; }
+      .exercise-row { padding: 10px 10px; }
+      .ex-name { font-size: 13.5px; }
+      /* 16px prevents iOS Safari automatic zoom on input/select focus */
+      .log-input, .field input, .field select {
+        font-size: 16px !important;
+        height: 42px;
+      }
+      .modal-mask { align-items: flex-end; padding: 0; }
+      .modal-box {
+        max-width: 100%;
+        border-radius: 22px 22px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+        max-height: 86vh;
+      }
+      .sheet-handle { display: block; }
+      .toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>
@@ -540,8 +647,8 @@
     <!-- 视图 2：本周总表 -->
     <section id="tab-week" class="panel hidden">
       <h2 id="weekTableTitle">本周训练与学习总览</h2>
-      <p class="panel-sub">点击任意一行，立刻切回该日的详细打卡卡片。</p>
-      <div class="table-wrap">
+      <p class="panel-sub">点击任意一天，立刻切回该日的详细打卡卡片。</p>
+      <div class="table-wrap desktop-table">
         <table>
           <thead>
             <tr>
@@ -554,13 +661,14 @@
           <tbody id="weekTableBody"></tbody>
         </table>
       </div>
+      <div id="weekMobileCards" class="mobile-cards stack"></div>
     </section>
 
     <!-- 视图 3：三线从易到难阶梯 -->
     <section id="tab-ramp" class="panel hidden">
       <h2>三线「从易到难 → 慢慢稳定」科学爬坡总表</h2>
-      <p class="panel-sub">健身采用最受推崇的【推 / 拉 / 腿 + 专项有氧】系统分化，兼顾每天针对性部位与新手安全性；第 9 周起三线均进入稳定巡航。</p>
-      <div class="table-wrap">
+      <p class="panel-sub">健身采用【推 / 拉 / 腿 + 专项有氧】系统分化，兼顾每天针对性部位与新手安全性；第 9 周起三线均进入稳定巡航。</p>
+      <div class="table-wrap desktop-table">
         <table>
           <thead>
             <tr>
@@ -597,6 +705,32 @@
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="mobile-cards stack">
+        <div class="m-card">
+          <div class="m-card-head"><strong>L1 轻松上手</strong><span class="phase-chip">第 1–2 周</span></div>
+          <div class="m-card-row"><strong>健身：</strong><span>每周 4 进馆（45m）：推 / 拉 / 腿 / 30m有氧，全用新手固定器械 3×12 轻重找发力感。</span></div>
+          <div class="m-card-row"><strong>雅思：</strong><span>35m/天：半个 Part 1、不计时精读半篇、60 秒口语破冰、改 3 句+列提纲。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>45–60m/天：每天只写 1 个几行 TODO 或 10 行小函数跑通 step1~step4。</span></div>
+        </div>
+        <div class="m-card">
+          <div class="m-card-head"><strong>L2 温和加量</strong><span class="phase-chip">第 3–4 周</span></div>
+          <div class="m-card-row"><strong>健身：</strong><span>每周 4 进馆（50m）：推拉腿引入哑铃卧推、侧平举、单臂划船、高脚杯深蹲 + 15m 有氧。</span></div>
+          <div class="m-card-row"><strong>雅思：</strong><span>55–60m/天：完整 1 个 Part、25m 单篇阅读、1.5m 口语、小作文 + 双主体段。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>1.5h/天：拆多文件、异常保护、3 个 pytest 单测、GitHub 仓库上线。</span></div>
+        </div>
+        <div class="m-card">
+          <div class="m-card-head"><strong>L3 能力爬坡</strong><span class="phase-chip">第 5–8 周</span></div>
+          <div class="m-card-row"><strong>健身：</strong><span>每周 5 进馆（60m）：推/拉/腿/休/肩臂精雕/心肺间歇/休，解锁上斜卧推、史密斯深蹲、RDL、辅助引体。</span></div>
+          <div class="m-card-row"><strong>雅思：</strong><span>80–90m/天：Part 3/4 学术听力、20m 限时阅读、完整 2m 口语、精改大作文。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>2–2.5h/天：大模型 API 作文批改 + Pydantic + FastAPI + SQLite + SSE + Docker。</span></div>
+        </div>
+        <div class="m-card">
+          <div class="m-card-head"><strong>L4 稳定巡航</strong><span class="phase-chip">第 9–24 周</span></div>
+          <div class="m-card-row"><strong>健身：</strong><span>稳定 5 练渐进加配重；毕业论文忙周临时缩回推/拉/腿 3 练保底不断档。</span></div>
+          <div class="m-card-row"><strong>雅思：</strong><span>稳定 90m/天：稳态输入 + 周末机考模考，冲 7.0+ 后切英文面试口述。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>稳定 2.5–3h/天：RAG 评测 → 纯手写 ReAct Agent + MCP → HR+AI 王牌项目 + 春招。</span></div>
+        </div>
       </div>
     </section>
 
@@ -651,9 +785,34 @@
     </section>
   </div>
 
+  <!-- iOS 原生毛玻璃底部导航栏（手机端自动启用） -->
+  <nav class="ios-tabbar" aria-label="底部导航">
+    <button class="ios-tab-btn" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.2 14.2 15.5 9.8"/></svg>
+      <span>今日</span>
+    </button>
+    <button class="ios-tab-btn" data-tab="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>本周</span>
+    </button>
+    <button class="ios-tab-btn" data-tab="ramp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 18 10 12 14 15 20 7"/><polyline points="15 7 20 7 20 12"/></svg>
+      <span>阶梯</span>
+    </button>
+    <button class="ios-tab-btn" data-tab="milestones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v17"/><path d="M5 5h12l-2 4 2 4H5"/></svg>
+      <span>里程碑</span>
+    </button>
+    <button class="ios-tab-btn" data-tab="guide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
+      <span>指南</span>
+    </button>
+  </nav>
+
   <!-- 设置弹窗（把低频操作全部收纳干净） -->
   <div id="settingsModal" class="modal-mask hidden">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <h3>计划与阶段设置</h3>
         <button id="closeSettingsBtn" class="btn sm">关闭</button>
@@ -693,6 +852,7 @@
   <!-- 云同步设置弹窗 -->
   <div id="cloudModal" class="modal-mask hidden">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <h3>手机 5G ↔ Mac 云端双向同步</h3>
         <button id="closeCloudModal" class="btn sm">关闭</button>
@@ -734,6 +894,12 @@
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading) return;
+        swReloading = true;
+        window.location.reload();
       });
     }
 
@@ -1499,7 +1665,7 @@
     }
 
     function renderTabs() {
-      document.querySelectorAll('.seg-btn').forEach(btn => {
+      document.querySelectorAll('.seg-btn, .ios-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
       });
       ['today', 'week', 'ramp', 'milestones', 'guide'].forEach(t => {
@@ -1607,6 +1773,29 @@
         state.activeTab = 'today';
         state.autoWeek = false;
         saveAndRender();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+
+      const mobileCards = document.getElementById('weekMobileCards');
+      mobileCards.innerHTML = DAYS.map(d => {
+        const fit = WORKOUT_BY_TIER[meta.tier][d.id];
+        return `
+          <div class="m-card clickable" data-jump="${d.id}">
+            <div class="m-card-head">
+              <strong style="font-size:14px;">${d.label}</strong>
+              <span class="cat-pill fit">${fit.tableLabel}</span>
+            </div>
+            <div class="m-card-row"><strong>代码：</strong><span>${TECH_BY_PHASE[state.phase][d.id].title}</span></div>
+            <div class="m-card-row"><strong>雅思：</strong><span>${IELTS_BY_TIER[meta.tier][d.id].title}</span></div>
+          </div>
+        `;
+      }).join('');
+      mobileCards.querySelectorAll('.m-card').forEach(card => card.addEventListener('click', () => {
+        state.selectedDay = Number(card.dataset.jump);
+        state.activeTab = 'today';
+        state.autoWeek = false;
+        saveAndRender();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
     }
 
@@ -1634,9 +1823,10 @@
     }
 
     // Navigation & Modals
-    document.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg-btn, .ios-tab-btn').forEach(btn => btn.addEventListener('click', () => {
       state.activeTab = btn.dataset.tab;
       saveAndRender();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }));
 
     const settingsModal = document.getElementById('settingsModal');
