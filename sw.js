@@ -1,4 +1,4 @@
-const CACHE_NAME = 'growth-plan-pwa-v4';
+const CACHE_NAME = 'growth-plan-pwa-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
