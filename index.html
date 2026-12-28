@@ -369,6 +369,95 @@
     }
     .log-input:focus { border-color: var(--primary); background: var(--surface); }
 
+    /* IELTS Practice Workbench */
+    .ielts-bench {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ielts-bench-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ielts-bench-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ielts-color);
+    }
+    .timer-readout {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-readout.running {
+      border-color: var(--ielts-color);
+      color: var(--ielts-color);
+      background: var(--ielts-soft);
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .q-chip:hover { border-color: var(--ielts-color); color: var(--ielts-color); }
+    .q-chip.accent {
+      background: var(--ielts-soft);
+      border-color: transparent;
+      color: var(--ielts-color);
+      font-weight: 600;
+    }
+    .ielts-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .ielts-textarea:focus { border-color: var(--ielts-color); }
+    .ielts-bench-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .hint-drawer {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -622,8 +711,10 @@
       .exercise-row { padding: 10px 10px; }
       .ex-name { font-size: 13.5px; }
       /* 16px prevents iOS Safari automatic zoom on input/select focus */
-      .log-input, .field input, .field select {
+      .log-input, .ielts-textarea, .field input, .field select {
         font-size: 16px !important;
+      }
+      .log-input, .field input, .field select {
         height: 42px;
       }
       .modal-mask { align-items: flex-end; padding: 0; }
@@ -651,7 +742,7 @@
           <h1>2027 成长看板</h1>
           <span id="phaseChip" class="phase-chip">L1 · 第 1 周</span>
         </div>
-        <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 三线从易到难</div>
+        <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 日新海外就业实战版</div>
       </div>
       <div class="top-actions">
         <button id="cloudBtn" class="btn">
@@ -716,7 +807,7 @@
               <th>星期</th>
               <th>上午 · 计算机</th>
               <th>傍晚 · 推拉腿分化健身</th>
-              <th>晚上 · 雅思</th>
+              <th>晚上 · 职场英语(G类)</th>
             </tr>
           </thead>
           <tbody id="weekTableBody"></tbody>
@@ -735,7 +826,7 @@
             <tr>
               <th>阶段</th>
               <th>健身（推拉腿系统分化）</th>
-              <th>雅思（不速成）</th>
+              <th>职场英语 &amp; 雅思 G 类（日新就业优先）</th>
               <th>计算机 &amp; AI</th>
             </tr>
           </thead>
@@ -743,26 +834,26 @@
             <tr>
               <td><strong>L1 轻松上手</strong><br><span class="brand-sub">第 1–2 周</span></td>
               <td><strong>每周 4 进馆（45分/次）</strong><br>周一推（胸肩三头）/ 周二拉（背二头）/ 周四腿核心 / 周六30m有氧。全用新手最高效固定器械，3×12 轻重量不力竭。</td>
-              <td><strong>35 分/天</strong><br>半个 Part 1（5题）、不限时精读半篇、口语 60 秒破冰、写作只改 3 句+列提纲。</td>
+              <td><strong>35 分/天（听说起步）</strong><br>G类 Part 1 精听（5题）、实用职场短读、口语 60 秒自我介绍破冰、5 句实用英文邮件。</td>
               <td><strong>45–60 分/天</strong><br>第 1 周每天只写 1 个几行 TODO；第 2 周每天填 1 个 10 行函数拼出 <code>step4</code>。</td>
             </tr>
             <tr>
               <td><strong>L2 温和加量</strong><br><span class="brand-sub">第 3–4 周</span></td>
               <td><strong>每周 4 进馆（50分/次）</strong><br>推拉腿框架不变，引入人气王牌自由重量：哑铃平板卧推、哑铃侧平举、单臂哑铃划船、高脚杯深蹲 + 练后 15m 有氧。</td>
-              <td><strong>55–60 分/天</strong><br>完整 1 个 Part 听力、完整 1 篇阅读（25分内）、口语 1.5 分钟、1 小作文 + 双主体段。</td>
+              <td><strong>55–60 分/天（听说+邮件）</strong><br>完整 Part 1/2 听力、G类职场手册阅读、口语 1.5 分钟、G类实用英文书信/求职邮件。</td>
               <td><strong>1.5 小时/天</strong><br>拆多文件 + 异常保护 + 3 个 <code>pytest</code> + GitHub 与记账工具。</td>
             </tr>
             <tr>
               <td><strong>L3 能力爬坡</strong><br><span class="brand-sub">第 5–8 周</span></td>
               <td><strong>每周 5 进馆（60分/次）</strong><br>升级「推 / 拉 / 腿 / 休 / 肩臂精雕 / 间歇心肺 / 休」，解锁上斜卧推、史密斯深蹲、罗马尼亚硬拉 RDL、辅助引体、分腿蹲，主项 4 组记录配重！</td>
-              <td><strong>80–90 分/天</strong><br>突破 Part 3/4 学术听力、严格 20 分钟限时阅读、Part 2 完整 2 分钟录音、每周 1 篇精改大作文。</td>
-              <td><strong>2–2.5 小时/天</strong><br>大模型 API 作文批改 + Pydantic + FastAPI + SQLite + SSE + Docker。</td>
+              <td><strong>80–90 分/天（职场听辨+英文项目）</strong><br>突破多人讨论听力（适应英/美/亚洲口音）、英文技术文档精读、2 分钟英文项目口述、正式职场邮件。</td>
+              <td><strong>2–2.5 小时/天</strong><br>大模型 API 英文润色工具 + Pydantic + FastAPI + SQLite + SSE + Docker。</td>
             </tr>
             <tr>
               <td><strong>L4 稳定巡航</strong><br><span class="brand-sub">第 9–24 周</span></td>
               <td><strong>稳定 5 练（60分/次）</strong><br>保持 L3 系统分化，每 2~3 周微调配重（渐进超负荷）；论文忙周可临时精简为推/拉/腿 3 练保底不断档。</td>
-              <td><strong>稳定 90 分/天</strong><br>工作日精听/限时读+20m口语，周末机考模考/作文复盘，冲 7.0+ 后切职场英语。</td>
-              <td><strong>稳定 2.5–3 小时/天</strong><br>RAG 混合检索评测 → 纯手写 ReAct Agent + MCP → HR+AI 王牌复合项目 + 春招。</td>
+              <td><strong>稳定 90 分/天（日新面试实战）</strong><br>全真英文技术/STAR 行为面试、英文简历/LinkedIn 打磨、按需考取雅思 G 类；偏日本可附加轻度日语 N3 启蒙。</td>
+              <td><strong>稳定 2.5–3 小时/天</strong><br>RAG 混合检索评测 → 纯手写 ReAct Agent + MCP → HR+AI 王牌复合项目 + 春招/日新求职。</td>
             </tr>
           </tbody>
         </table>
@@ -771,26 +862,26 @@
         <div class="m-card">
           <div class="m-card-head"><strong>L1 轻松上手</strong><span class="phase-chip">第 1–2 周</span></div>
           <div class="m-card-row"><strong>健身：</strong><span>每周 4 进馆（45m）：推 / 拉 / 腿 / 30m有氧，全用新手固定器械 3×12 轻重找发力感。</span></div>
-          <div class="m-card-row"><strong>雅思：</strong><span>35m/天：半个 Part 1、不计时精读半篇、60 秒口语破冰、改 3 句+列提纲。</span></div>
+          <div class="m-card-row"><strong>英语：</strong><span>35m/天：G类半个 Part 1、实用职场短读、60 秒口语破冰、写 5 句英文邮件。</span></div>
           <div class="m-card-row"><strong>代码：</strong><span>45–60m/天：每天只写 1 个几行 TODO 或 10 行小函数跑通 step1~step4。</span></div>
         </div>
         <div class="m-card">
           <div class="m-card-head"><strong>L2 温和加量</strong><span class="phase-chip">第 3–4 周</span></div>
           <div class="m-card-row"><strong>健身：</strong><span>每周 4 进馆（50m）：推拉腿引入哑铃卧推、侧平举、单臂划船、高脚杯深蹲 + 15m 有氧。</span></div>
-          <div class="m-card-row"><strong>雅思：</strong><span>55–60m/天：完整 1 个 Part、25m 单篇阅读、1.5m 口语、小作文 + 双主体段。</span></div>
+          <div class="m-card-row"><strong>英语：</strong><span>55–60m/天：完整 Part 1/2、G类职场阅读、1.5m 口语、G类职场邮件与求职信。</span></div>
           <div class="m-card-row"><strong>代码：</strong><span>1.5h/天：拆多文件、异常保护、3 个 pytest 单测、GitHub 仓库上线。</span></div>
         </div>
         <div class="m-card">
           <div class="m-card-head"><strong>L3 能力爬坡</strong><span class="phase-chip">第 5–8 周</span></div>
           <div class="m-card-row"><strong>健身：</strong><span>每周 5 进馆（60m）：推/拉/腿/休/肩臂精雕/心肺间歇/休，解锁上斜卧推、史密斯深蹲、RDL、辅助引体。</span></div>
-          <div class="m-card-row"><strong>雅思：</strong><span>80–90m/天：Part 3/4 学术听力、20m 限时阅读、完整 2m 口语、精改大作文。</span></div>
-          <div class="m-card-row"><strong>代码：</strong><span>2–2.5h/天：大模型 API 作文批改 + Pydantic + FastAPI + SQLite + SSE + Docker。</span></div>
+          <div class="m-card-row"><strong>英语：</strong><span>80–90m/天：多人职场讨论精听、英文技术文档精读、2m 英文项目口述、正式邮件。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>2–2.5h/天：大模型 API 英文润色 + Pydantic + FastAPI + SQLite + SSE + Docker。</span></div>
         </div>
         <div class="m-card">
           <div class="m-card-head"><strong>L4 稳定巡航</strong><span class="phase-chip">第 9–24 周</span></div>
           <div class="m-card-row"><strong>健身：</strong><span>稳定 5 练渐进加配重；毕业论文忙周临时缩回推/拉/腿 3 练保底不断档。</span></div>
-          <div class="m-card-row"><strong>雅思：</strong><span>稳定 90m/天：稳态输入 + 周末机考模考，冲 7.0+ 后切英文面试口述。</span></div>
-          <div class="m-card-row"><strong>代码：</strong><span>稳定 2.5–3h/天：RAG 评测 → 纯手写 ReAct Agent + MCP → HR+AI 王牌项目 + 春招。</span></div>
+          <div class="m-card-row"><strong>英语：</strong><span>稳定 90m/天：全真英文技术/STAR 面试 + G类真题保底（偏日本可选加轻度日语启蒙）。</span></div>
+          <div class="m-card-row"><strong>代码：</strong><span>稳定 2.5–3h/天：RAG 评测 → 纯手写 ReAct Agent + MCP → HR+AI 王牌项目 + 春招/日新求职。</span></div>
         </div>
       </div>
     </section>
@@ -825,12 +916,20 @@
         </ul>
       </div>
       <div class="guide-card">
-        <h3>雅思「不速成」四科铁律</h3>
+        <h3>日新就业导向：英语(G类)选书与听说面试铁律</h3>
         <ul>
-          <li><strong>听力</strong>：盲听做题 → 逐句听写/复述（最多 4 遍）→ 对原文红笔标连读生词 → 脱稿跟读。</li>
-          <li><strong>阅读</strong>：精做每篇必须记「题干 ↔ 原文同义替换表」，搞清每道错题的准确错因。</li>
-          <li><strong>口语</strong>：绝不背逐字稿！写 4~5 个关键词用 PREP 结构（观点-原因-例子-总结）录音回听重录。</li>
-          <li><strong>写作</strong>：先自查低级语法，再让 AI 逐句纠中式英语，对照范文重写一遍。</li>
+          <li><strong>买书直接选 G 类（培训版）</strong>：不出国读书别买 A 类！买《剑桥雅思 12–15（培训类 / General Training）》带音频即可，读写全贴合职场手册与英文邮件，未来办工签也直接通用。</li>
+          <li><strong>60% 精力给听说与面试</strong>：海外雇主不看考试分数，看重 30–60 分钟全英文聊清项目与听懂需求。坚持每天盲听复述 + 关键词录音重录。</li>
+          <li><strong>免费听练神器</strong>：<strong>新东方雅思 Pro / 小站雅思</strong>（剑雅听力精听）、<strong>雅思哥</strong>（日常口语话题）、<strong>BBC Learning English / 每日英语听力</strong>。</li>
+          <li><strong>自定义直达</strong>：在右上角「设置」里粘入你的个人刷题站或网盘音频链接，英语卡片就会多出一个专属直达按钮。</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>🇯🇵 日本 &amp; 🇸🇬 新加坡海外求职现实路径</h3>
+        <ul>
+          <li><strong>日本（技人国签证友好）</strong>：本科学历 + 日本公司担保即可拿工签，无抽签！关注 <strong>TokyoDev / Japan Dev</strong> 里的全英文科技岗（Mercari / Rakuten / PayPay / AI 初创）；第 3~4 个月稳住后再可选加轻度日语 N3 放大岗位数 5~10 倍。</li>
+          <li><strong>新加坡（EP + COMPASS 打分）</strong>：中英双语优势大，但应届生海外直拿 EP 薪资门槛较高；最稳路线是 2027 春招先在国内进有新加坡分部的出海公司/外企（字节/Shopee/Grab/AI 出海等），攒 1–2 年实战后内部转岗或直投！</li>
+          <li><strong>每周逛市场</strong>：直接用下午卡片里的「日新就业市场直达站」看真实 JD 与 <code>Visa Sponsorship</code>，缺什么技能立刻补什么。</li>
         </ul>
       </div>
       <div class="guide-card">
@@ -895,6 +994,10 @@
           <option value="w13_16">L4 第 13–16 周：稳定巡航 + 手写 Agent/MCP</option>
           <option value="w17_24">L4 第 17–24 周：稳定冲刺 + HR+AI 王牌项目</option>
         </select>
+      </div>
+      <div class="field">
+        <label>自定义雅思刷题/个人音频网址（可选，会随云同步）</label>
+        <input id="customIeltsUrlInput" type="url" placeholder="例如 https://...（填完后雅思卡片多出一个直达按钮）" />
       </div>
       <div id="lanInfoBox" class="note-box hidden">
         同 Wi-Fi 手机访问：<strong id="mobileUrlText"></strong>
@@ -973,15 +1076,15 @@
     }
 
     const PHASE_META = {
-      w1:     { chip: 'L1 · 第 1 周', name: 'L1 第 1 周（轻松上手）', tier: 'L1', sub: '推拉腿固定器械 45m · 代码 45m · 雅思 35m' },
-      w2:     { chip: 'L1 · 第 2 周', name: 'L1 第 2 周（轻松上手）', tier: 'L1', sub: '推拉腿固定器械 45m · 代码 60m · 雅思 35m' },
-      w3:     { chip: 'L2 · 第 3 周', name: 'L2 第 3 周（温和加量）', tier: 'L2', sub: '推拉腿哑铃进阶 50m · 代码 1.5h · 雅思 55m' },
-      w4:     { chip: 'L2 · 第 4 周', name: 'L2 第 4 周（温和加量）', tier: 'L2', sub: '推拉腿哑铃进阶 50m · 代码 1.5h · 雅思 60m' },
-      w5_6:   { chip: 'L3 · 第 5–6 周', name: 'L3 第 5–6 周（能力爬坡）', tier: 'L3', sub: '5练系统分化 60m · 代码 2h · 雅思 80m' },
-      w7_8:   { chip: 'L3 · 第 7–8 周', name: 'L3 第 7–8 周（能力爬坡）', tier: 'L3', sub: '5练系统分化 60m · 代码 2.5h · 雅思 85m' },
-      w9_12:  { chip: 'L4 · 第 9–12 周', name: 'L4 第 9–12 周（稳定巡航）', tier: 'L4', sub: '稳定 5 练 · 代码 2.5h · 雅思 90m' },
-      w13_16: { chip: 'L4 · 第 13–16 周', name: 'L4 第 13–16 周（稳定巡航）', tier: 'L4', sub: '稳定 5 练 · 代码 2.5~3h · 雅思 90m' },
-      w17_24: { chip: 'L4 · 第 17–24 周', name: 'L4 第 17–24 周（稳定冲刺）', tier: 'L4', sub: '稳定 5 练 · 王牌项目 · 雅思冲 7.0' }
+      w1:     { chip: 'L1 · 第 1 周', name: 'L1 第 1 周（轻松上手）', tier: 'L1', sub: '推拉腿固定器械 45m · 代码 45m · 职场英语(G类) 35m' },
+      w2:     { chip: 'L1 · 第 2 周', name: 'L1 第 2 周（轻松上手）', tier: 'L1', sub: '推拉腿固定器械 45m · 代码 60m · 职场英语(G类) 35m' },
+      w3:     { chip: 'L2 · 第 3 周', name: 'L2 第 3 周（温和加量）', tier: 'L2', sub: '推拉腿哑铃进阶 50m · 代码 1.5h · 职场英语(G类) 55m' },
+      w4:     { chip: 'L2 · 第 4 周', name: 'L2 第 4 周（温和加量）', tier: 'L2', sub: '推拉腿哑铃进阶 50m · 代码 1.5h · 职场英语(G类) 60m' },
+      w5_6:   { chip: 'L3 · 第 5–6 周', name: 'L3 第 5–6 周（能力爬坡）', tier: 'L3', sub: '5练系统分化 60m · 代码 2h · 职场听辨&面试 80m' },
+      w7_8:   { chip: 'L3 · 第 7–8 周', name: 'L3 第 7–8 周（能力爬坡）', tier: 'L3', sub: '5练系统分化 60m · 代码 2.5h · 职场听辨&面试 85m' },
+      w9_12:  { chip: 'L4 · 第 9–12 周', name: 'L4 第 9–12 周（稳定巡航）', tier: 'L4', sub: '稳定 5 练 · 代码 2.5h · 日新英语面试 90m' },
+      w13_16: { chip: 'L4 · 第 13–16 周', name: 'L4 第 13–16 周（稳定巡航）', tier: 'L4', sub: '稳定 5 练 · 代码 2.5~3h · 日新英语面试 90m' },
+      w17_24: { chip: 'L4 · 第 17–24 周', name: 'L4 第 17–24 周（稳定冲刺）', tier: 'L4', sub: '稳定 5 练 · 王牌项目 · 冲刺日新/出海研发岗' }
     };
 
     const DAYS = [
@@ -1813,69 +1916,69 @@
       }
     };
 
-    // ================= 3. 雅思（4级从易到难 -> 慢慢稳定） =================
+    // ================= 3. 职场英语 & 雅思 G 类（日新就业导向 · 听说面试优先） =================
     const IELTS_BY_TIER = {
       L1: {
-        1: { time: '20:00 – 20:35', title: '【35分钟】听力极简精听：半个 Part 1（前5题）', steps: ['选《剑雅12》Part 1 前 5 题盲听做题', '逐句复述 2~3 遍 → 红笔圈生词连读 → 跟读 1 遍'], checks: ['对答案标出 5 题里哪些没听出是因为连读、哪些是因为生词', '合上原文重放这 5 题音频，90% 以上单词都能瞬间反应过来'] },
-        2: { time: '20:00 – 20:35', title: '【35分钟】阅读无压精读：不计时读半篇（2~3段）', steps: ['慢慢读懂大意并做对应 4~5 题', '记下 5 组「题干词 ↔ 原文同义替换」'], checks: ['笔记本里整齐记下了今天新发现的 5 组同义替换词对', '这 2~3 段里的每一道错题都能说出定位句在哪一行'] },
-        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰 + 写作仿写 3 句', steps: ['选 1 个简单 Part 1 话题录音讲满 45~60 秒', '抄写 3 个好句子并套用结构自己改写 3 句'], checks: ['手机里留下了 1 条满 45 秒以上、不念逐字稿的真实英文录音', '改写的 3 个句子没有明显单复数和时态错误'] },
-        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ 150词短读', steps: ['精听周一剩下的 5 题并跟读 1 遍', '读一段 150 词短新闻或英文技术简介'], checks: ['整个 Part 1 全部 10 题精听完毕，重听一遍不再像一团糊涂音', '从短读材料里摘下 3~5 个实用词'] },
-        5: { time: '20:00 – 20:35', title: '【35分钟】阅读读完剩下半篇 + 口语再录 60 秒', steps: ['补记 5 组同义替换，再录 1 个日常话题回听一遍'], checks: ['补齐本篇阅读全部同义替换，且能顺口读出昨天记的词', '回听录音揪出 1 个最卡顿的地方重新流利录了第 2 遍'] },
-        6: { time: '20:00 – 20:40', title: '【40分钟】写作启蒙：列 3 行提纲 + 写 5 句小段', steps: ['还不写整篇！只列立场 + 2 个理由', '把 1 个理由扩写成 4~5 句英文，发给 AI 挑语法毛病'], checks: ['发给 AI 检查后，亲手把挑出的低级语法/中式表达全部改写一遍', '确认这 5 句话没有主谓不一致或漏掉冠词/复数'] },
-        7: { time: '20:00 – 20:20', title: '【20分钟】轻松看 15 分钟喜欢的英文短视频', steps: ['带英文字幕看科技或生活频道，顺眼过本周生词'], checks: ['轻松看完 15 分钟，不产生抵触情绪'] }
+        1: { time: '20:00 – 20:35', title: '【35分钟】生活/职场极简精听：G类 Part 1 前 5 题', steps: ['选《剑雅12 G类》或官方样题 Part 1 前 5 题（租房/入职/咨询对话）盲听做题', '逐句复述 2~3 遍 → 红笔圈连读生词 → 脱稿跟读 1 遍'], checks: ['标出 5 题里哪些没听出是因为连读、哪些是因为生词', '合上原文重放这 5 题音频，90% 以上单词能瞬间听懂反应过来'] },
+        2: { time: '20:00 – 20:35', title: '【35分钟】实用短读：G类职场/生活通知 + 1 条日新英文 JD', steps: ['不计时精读 G 类 Section 1 短文（工作须知/通知）并做 4~5 题', '顺带精读 1 条 TokyoDev 或 NodeFlair 的英文岗位要求，记 5 个高频职场表达'], checks: ['在下方速记框记下今天新收的 5 组实用表达/同义替换', '每道错题都能说出原文定位句在哪里'] },
+        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰（英文自我介绍）+ 改写 3 句', steps: ['用下方「口语 60s」计时器录音：介绍自己的专业、为什么转学 Python/AI 与健身', '把今天听/读到的 3 个实用职场句型套用到自己身上改写 3 句'], checks: ['手机里留下 1 条满 45~60 秒、不念逐字稿的真实英文录音', '改写的 3 句话已放进速记框并自查无明显单复数/时态错误'] },
+        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ BBC 6 分钟精听', steps: ['精听周一剩下的 5 题并跟读 1 遍', '点下方「BBC 精听」选 1 期感兴趣话题听 1 遍 + 对文本摘 3 个地道词'], checks: ['整个 Part 1 全部 10 题精听完毕，重听一遍清晰自然', '从 BBC 里摘下 3~5 个开口能直接用上的口语短语'] },
+        5: { time: '20:00 – 20:35', title: '【35分钟】G类职场阅读半篇 + 口语再录 60 秒', steps: ['读完 G 类公司手册/招聘说明短文并记 5 个表达', '选 1 个日常/求职小问题（如「你喜欢独立还是团队工作」）录音 60 秒并回听重录'], checks: ['补齐本周职场表达笔记并顺口读出一遍', '回听录音揪出 1 个最卡顿的地方重新流利录了第 2 遍'] },
+        6: { time: '20:00 – 20:40', title: '【40分钟】职场邮件启蒙：写 1 封 5 句实用英文邮件', steps: ['不写学术大作文！挑一个真实场景（如向 HR 咨询岗位/跟进面试/请教同事）写 5 句清晰英文邮件', '点「复制 AI 批改指令」发给 AI 挑语法和中式表达'], checks: ['亲手把 AI 挑出的中式表达和语法毛病全部重写一遍', '确认称呼、目的、礼貌收尾地道得体，无主谓不一致或漏冠词'] },
+        7: { time: '20:00 – 20:20', title: '【20分钟】轻松看 15 分钟日本/新加坡英文生活或科技 Vlog', steps: ['带英文字幕看东京/新加坡开发者日常或科技短视频，顺眼复习本周表达'], checks: ['轻松看完 15 分钟，提前感受日本与新加坡职场氛围'] }
       },
       L2: {
-        1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1/2（10题）', steps: ['10 题盲听 → 逐句复述最多 4 遍 → 红笔标连读 → 脱稿跟读 2 遍'], check: '闭眼再听能反应出绝大部分词。' },
-        2: { time: '20:00 – 21:00', title: '【60分钟】阅读升级：完整 1 篇（25分钟内）', steps: ['完整做 13~14 题，整理同义替换表', '手动拆解 2 句长难句主谓宾'], check: '每道错题标清定位/长难句/同义替换错因。' },
-        3: { time: '20:00 – 20:55', title: '【55分钟】口语 1.5 分钟 + 完整小作文 Task 1', steps: ['用 PREP 结构录满 1.5 分钟并重录第 2 遍', '写 1 篇图表小作文（放宽至 30 分钟）'], check: '上升/下降/占比数据描述准确无硬伤。' },
-        4: { time: '20:00 – 20:55', title: '【55分钟】完整 Part 2 精听 + 外刊 300 词', steps: ['熟悉单人独白类 Part 2 精听跟读', '读 300 词《经济学人》或英文技术博客摘录 5 个短语'], check: '长语段不走神。' },
-        5: { time: '20:00 – 20:55', title: '【55分钟】阅读完整 1 篇（25分钟内）+ 口语 3 问', steps: ['巩固单篇阅读同义替换，连答 3 个 Part 1 问题录音自查'], check: '单篇错题稳定减少。' },
-        6: { time: '20:00 – 21:00', title: '【60分钟】写作：大作文 2 个完整主体段并重写', steps: ['写约 180 词双主体段 → 自查语法 → AI 纠中式英语 → 重写 1 遍'], check: '中心句明确、有因果推演。' },
-        7: { time: '20:00 – 20:30', title: '【30分钟】泛听技术播客 + 周词复盘', steps: ['看 20 分钟英文公开课或播客，过一遍同义替换本'], check: '轻松巩固。' }
+        1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1/2（10题）', steps: ['10 题盲听 → 逐句复述最多 4 遍 → 标出连读弱读 → 脱稿跟读 2 遍'], checks: ['闭眼重听整段对话能流畅反应出绝大部分词句', '整理出今天最容易听漏的 3 个连读或拼写点'] },
+        2: { time: '20:00 – 21:00', title: '【60分钟】G类职场阅读 Section 2 完整篇 + 英文技术文档', steps: ['25 分钟内完成 G 类职场制度/培训说明阅读并整理同义替换', '精读 1 页 Python/GitHub 官方英文文档拆解 2 句长难句'], checks: ['错题全部标清错因', '能顺畅读懂英文技术说明而不逐词翻译'] },
+        3: { time: '20:00 – 20:55', title: '【55分钟】口语 1.5 分钟 + 完整 G 类书信/邮件（Task 1）', steps: ['用 PREP 结构录满 1.5 分钟并重录（聊自己的技能/学习习惯）', '在速记框写 1 封 150 词完整英文邮件（求职咨询/项目沟通/投诉反馈）并 AI 批改'], checks: ['口语不念稿流畅达 1.5 分钟', '英文邮件语气（正式/半正式）准确，逻辑清晰无硬伤'] },
+        4: { time: '20:00 – 20:55', title: '【55分钟】职场独白 Part 2 精听 + 英文开发者博客 300 词', steps: ['精听介绍工作流程/公司设施的 Part 2 并跟读', '读 300 词海外工程博客或 TokyoDev 文章摘录 5 个短语'], checks: ['长独白不走神，能口头复述主旨'] },
+        5: { time: '20:00 – 20:55', title: '【55分钟】G类阅读提速练习 + 连续英文面试快问 3 题', steps: ['完成 1 篇 G 类长文阅读', '连答 3 个外企高频基础问（自我介绍 / 优缺点 / 为什么学 AI）录音自查'], checks: ['阅读错题稳定减少', '3 个面试快问回答自然不背腔'] },
+        6: { time: '20:00 – 21:00', title: '【60分钟】实用观点写作：写 2 段职场/科技看法并重写', steps: ['针对远程办公/AI 效率等话题写 180 词双主体段 → AI 纠中式英语 → 重写 1 遍'], checks: ['中心句明确、有逻辑因果，明显更地道'] },
+        7: { time: '20:00 – 20:30', title: '【30分钟】泛听英文技术播客 + 周表达复盘', steps: ['听 20 分钟英文科技/求职播客，过一遍本周实用句'], checks: ['轻松巩固不透支'] }
       },
       L3: {
-        1: { time: '19:45 – 21:05', title: '【80分钟】听力进阶：Part 3 学术讨论原速精听', steps: ['重点抓多人讨论里的态度转折与同义替换', '逐句精听跟读巩固'], check: '听清先肯定后转折的真实立场。' },
-        2: { time: '19:45 – 21:10', title: '【85分钟】阅读严格限时 20 分钟 1 篇 + 口语 20m', steps: ['按考场速度限时 20 分钟完成并复盘高难配对题', '随后完成 1 轮 Part 2 录音'], check: '正确率向 11/13 迈进。' },
-        3: { time: '19:45 – 21:10', title: '【85分钟】口语完整 Part 2（2分钟）+ 小作文计时', steps: ['写 5 个关键词脱口讲满 2 分钟并回听重录', '20 分钟计时小作文并批改'], check: '不背模板流畅讲满 2 分钟。' },
-        4: { time: '19:45 – 21:05', title: '【80分钟】听力 Part 4 学术讲座 + 外刊精读', steps: ['训练抓信号词与单复数拼写，精读 1 篇完整英文博客'], check: '填空拼写准确率大幅提升。' },
-        5: { time: '19:45 – 21:10', title: '【85分钟】阅读限时 20 分钟 + 口语 Part 3 追问', steps: ['单篇限时复盘，练 3 道深度抽象追问答法'], check: '抽象话题有框架不冷场。' },
-        6: { time: '19:45 – 21:15', title: '【90分钟】完整大作文 Task 2（40m写 + 50m精改重写）', steps: ['计时写完 250+ 词 → AI 批改 → 对照 8 分范文重写 1 遍'], check: '形成稳定高分论证节奏。' },
-        7: { time: '20:00 – 20:40', title: '【40分钟】英文技术视频 + 周复盘', steps: ['看 Karpathy 或开发者访谈，真正用英语吸收专业知识'], check: '学以致用。' }
+        1: { time: '19:45 – 21:05', title: '【80分钟】多人讨论精听（Part 3 职场/项目协作口音）', steps: ['重点抓多人讨论里的态度转折、分工与不同意表达，逐句精听跟读'], checks: ['听清会议式多人对话的真实立场和核心结论'] },
+        2: { time: '19:45 – 21:10', title: '【85分钟】G类完整阅读限时 + 20m 英文项目介绍口述', steps: ['限时 20 分钟练阅读定位速度', '用英文对着手机录 2 分钟介绍自己写的 AI 后端项目（做了什么、怎么测的）'], checks: ['阅读速度达标', '能用英文讲清项目架构和 1 个自己修过的 Bug'] },
+        3: { time: '19:45 – 21:10', title: '【85分钟】口语完整 2 分钟（STAR 经历）+ 正式求职邮件', steps: ['写 5 个关键词用 STAR 法则脱口讲满 2 分钟并重录', '限时 20 分钟写 1 封发给日新招聘经理的 Cover Letter / 英文跟进信并 AI 精改'], checks: ['脱稿流畅讲满 2 分钟', '英文求职信专业简洁有说服力'] },
+        4: { time: '19:45 – 21:05', title: '【80分钟】英文技术讲座/Part 4 精听 + 英文 API 文档精读', steps: ['练 Part 4 或海外技术分享视频抓关键细节与信号词，适应英/美/亚洲多口音'], checks: ['边听边记要点准确率显著提升'] },
+        5: { time: '19:45 – 21:10', title: '【85分钟】阅读限时训练 + 英文面试深度追问 3 题', steps: ['完成 1 篇限时阅读', '模拟面试官连环追问（Why Japan/Singapore? / Biggest challenge?）录音复盘'], checks: ['面对突发追问有框架不冷场'] },
+        6: { time: '19:45 – 21:15', title: '【90分钟】G类完整写作（正式信件 + 短论）精改重写', steps: ['计时完成 1 封正式职场信 + 1 篇实用观点短文 → AI 批改 → 精改重写'], checks: ['书面沟通清晰、专业、零低级错误'] },
+        7: { time: '20:00 – 20:40', title: '【40分钟】看英文技术访谈 / 东京新加坡求职分享', steps: ['用英语直接吸收海外求职与 AI 一线经验'], checks: ['学以致用，融入日常'] }
       },
       L4: {
-        1: { time: '19:45 – 21:15', title: '【稳定 90m】听力套题计时/精听 + 20m 口语', steps: ['按机考节奏练 2 个 Section（重点 Part 3/4）', '每天保持 20 分钟开口不断线'], check: '稳定 7.0~7.5+ 水准。' },
-        2: { time: '19:45 – 21:15', title: '【稳定 90m】阅读限时 1~2 篇 + 职场英文表达', steps: ['稳住 20 分钟/篇速度，同步积累技术简历地道动词'], check: '稳定 7.0~7.5+ 水准。' },
-        3: { time: '19:45 – 21:15', title: '【稳定 90m】小作文 20m + 口语全套模拟', steps: ['完整 12 分钟 P1+P2+P3 录音模拟复盘'], check: '面对突发话题自然从容。' },
-        4: { time: '19:45 – 21:15', title: '【稳定 90m】听力精复 + 英文官方文档深度读', steps: ['查漏补缺弱项题型，直接读 AI 论文摘要与文档'], check: '备考与专业融合。' },
-        5: { time: '19:45 – 21:15', title: '【稳定 90m】阅读巩固 + 英文行为面试口述', steps: ['用 STAR 结构英文口述 1 个海外面试问题'], check: '雅思与面试双线铺路。' },
-        6: { time: '19:30 – 21:15', title: '【稳定 105m】全真机考模拟（听读 或 大小作文）', steps: ['每周六交替全真机考计时并认真复盘改写'], check: '上考场如平时练习一样稳。' },
-        7: { time: '20:00 – 20:35', title: '【稳定 35m】轻松泛听 + 下周微调', steps: ['保持长期可持续感，不焦虑不紧绷'], check: '彻底融入生活。' }
+        1: { time: '19:45 – 21:15', title: '【稳定 90m】真实口音听力 + 25m 英文技术面试模拟', steps: ['按需刷 G 类听力套题或新加坡/国际团队会议访谈', '每天保持 25 分钟英文开口聊技术题或项目权衡'], checks: ['听懂英/美/新加坡/亚洲常见口音无压力，开口反应流畅'] },
+        2: { time: '19:45 – 21:15', title: '【稳定 90m】英文简历/LinkedIn 精修 + 技术文档阅读', steps: ['持续打磨英文简历动词与量化成果，直读 AI 开源框架文档与 RFC'], checks: ['英文简历与 GitHub 主页达到外企/日新团队审阅标准'] },
+        3: { time: '19:45 – 21:15', title: '【稳定 90m】全套 15m 英文面试模拟 + 职场书面沟通', steps: ['15 分钟完整模拟 Self-intro + Project Deep Dive + Behavioral 录音复盘'], checks: ['面对英文技术面从容自信'] },
+        4: { time: '19:45 – 21:15', title: '【稳定 90m】听力补弱 + 可选：轻度日语 N3 启蒙（30m）', steps: ['若你更偏向日本：此刻代码和英语已稳，可每周加 2~3 次 30m 五十音/基础日语；偏新加坡则继续深耕英文面试'], checks: ['主线绝不分散，按目标国家灵活加筹码'] },
+        5: { time: '19:45 – 21:15', title: '【稳定 90m】STAR 行为面试库 + 英文写方案/PR 描述', steps: ['用英文演练 1 个高难跨部门沟通/排错故事，练习写规范的 GitHub PR/Issue 描述'], checks: ['完全具备国际工程团队书面与口头协作能力'] },
+        6: { time: '19:30 – 21:15', title: '【稳定 105m】G类全真模考 或 英文 Mock Interview', steps: ['每周六交替做 1 套雅思 G 类限时模考（若需考证）或 45 分钟全英文技术模拟面试'], checks: ['无论是面试还是考 G 类签证成绩都稳操胜券'] },
+        7: { time: '20:00 – 20:35', title: '【稳定 35m】轻松泛听 + 下周微调', steps: ['保持长期可持续感，不焦虑不紧绷'], checks: ['英语彻底成为工作工具'] }
       }
     };
 
     const AFTERNOON_BY_DAY = {
-      1: { time: '14:30 – 16:30', title: '毕业论文进度推进（2小时）', steps: ['推进文献整理、问卷/数据分析或章节撰写', '稳住 2027 夏天顺利毕业的底线'], check: '每天推进一小步，绝不拖到最后赶工。' },
-      2: { time: '14:30 – 16:30', title: '学业杂务 + 浏览 2 个海内外 AI 岗位 JD', steps: ['处理学校教务材料，看看目标岗位要求什么技能'], check: '记下 2 个高频岗位关键词。' },
-      3: { time: '14:30 – 16:30', title: '毕业论文精修 + 简历迭代', steps: ['推进初稿，同时把新写出的 Python/AI 项目持续更新上简历'], check: '简历始终处于可投递状态。' },
-      4: { time: '14:30 – 16:30', title: '春招/实习信息排查与投递准备', steps: ['关注 2027 春招（2~4 月窗口）技术、AI 应用或外企初级岗'], check: '维护求职追踪表格。' },
-      5: { time: '14:30 – 16:30', title: '毕业论文收口与周待办清理', steps: ['按导师建议修改论文，清理本周学校手续'], check: '周末前不留阻塞任务。' },
-      6: { time: '14:30 – 16:00', title: '弹性补缺或直接休息', steps: ['处理零散收尾；如果本周都做完了，下午彻底放松！'], check: '张弛有度。' },
-      7: { time: '自由休息', title: '彻底休息 / 采买 / 见朋友', steps: ['好好放松，准备下周健康食材'], check: '充满电迎接新一周。' }
+      1: { time: '14:30 – 16:30', title: '毕业论文进度推进（2小时）', steps: ['推进文献整理、问卷/数据分析或章节撰写', '稳住 2027 夏天顺利拿全日制本科学位（日本技人国与新加坡 EP 的学历底线！）'], checks: ['每天推进一小步，绝不拖到最后赶工'] },
+      2: { time: '14:30 – 16:30', title: '学业杂务 + 逛 2 个日本/新加坡真实岗位 JD', steps: ['点下方「TokyoDev / Japan Dev / NodeFlair」，看 2 条 Python/AI/HRIS 真实岗位', '记下它们反复出现的 2 个技能关键词和是否提供 Visa Sponsorship'], checks: ['记下 2 个日新高频技能词，知道自己代码该往哪练'] },
+      3: { time: '14:30 – 16:30', title: '毕业论文精修 + 中英文简历/LinkedIn 迭代', steps: ['推进论文，同时把新写出的 Python/AI 项目同步更新进英文简历与 GitHub 主页'], checks: ['中英文简历随时处于可投递状态'] },
+      4: { time: '14:30 – 16:30', title: '春招外企/出海公司与日新机会排查', steps: ['重点盯 2027 春招里有新加坡/日本办公室的中国出海公司、外企中国研发中心与 AI 初创岗'], checks: ['维护自己的「国内出海跳板 + 日新目标公司」追踪表'] },
+      5: { time: '14:30 – 16:30', title: '毕业论文收口与周待办清理', steps: ['按导师建议修改论文，清理本周学校教务手续'], checks: ['周末前不留阻塞任务'] },
+      6: { time: '14:30 – 16:00', title: '弹性补缺或直接休息', steps: ['处理零散收尾；如果本周都做完了，下午彻底放松！'], checks: ['张弛有度，不透支'] },
+      7: { time: '自由休息', title: '彻底休息 / 采买 / 见朋友', steps: ['好好放松，准备下周健康食材'], checks: ['充满电迎接新一周'] }
     };
 
     const MILESTONES = [
       { id: 'm1', phase: 'L1 第1-2周', title: '健身房完成 2 轮「推 / 拉 / 腿 + 有氧」固定器械适应（共 8 次进馆），无伤建立习惯' },
-      { id: 'm2', phase: 'L1 第1-2周', title: '雅思完成剑雅 12 摸底并坚持每天 35 分钟零中断，录下第一批口语音频' },
+      { id: 'm2', phase: 'L1 第1-2周', title: '建立职场英语(G类)每日 35m 习惯，录下英文自我介绍并在 TokyoDev/NodeFlair 摸清日新岗位画像' },
       { id: 'm3', phase: 'L1 第1-2周', title: '亲手跑通 step1～step4 做出第一个 80 行生词本，脱稿写完 25 行统计脚本' },
       { id: 'm4', phase: 'L2 第3-4周', title: '健身掌握哑铃平板卧推、高脚杯深蹲、单臂划船与绳索面拉，刷满月卡 16 次进馆！' },
       { id: 'm5', phase: 'L2 第3-4周', title: '生词本拆成多文件 + pytest 单测并推送到 GitHub，独立写出第二款记账工具' },
-      { id: 'm6', phase: 'L2 第3-4周', title: '雅思稳步加量到 55–60 分钟/天，能完成单篇阅读、小作文和 1.5 分钟口语' },
+      { id: 'm6', phase: 'L2 第3-4周', title: '英语加量至 55–60m/天，能流利说 1.5 分钟英文并独立写出地道求职/职场英文邮件' },
       { id: 'm7', phase: 'L3 第5-8周', title: '健身解锁 5 练系统分化（上斜卧推/史密斯深蹲/RDL/辅助引体）并开始记录配重进阶' },
-      { id: 'm8', phase: 'L3 第5-8周', title: '完成大模型 API 作文批改与 FastAPI + SQLite + SSE + Docker 完整后端服务' },
-      { id: 'm9', phase: 'L3 第5-8周', title: '雅思达到严格 20 分钟限时阅读、完整 2 分钟口语与每周 1 篇精改大作文' },
-      { id: 'm10', phase: 'L4 第9-12周', title: '吃透 RAG 混合检索与量化评测，推进 2027 春招投递与毕业论文定稿' },
-      { id: 'm11', phase: 'L4 第13-24周', title: '纯手写 ReAct Agent + MCP，完成王牌项目「HR+AI 智能招聘与合规 Agent」' },
-      { id: 'm12', phase: 'L4 第17-24周', title: '雅思冲刺 6.5 → 7.0+，2027 夏天顺利毕业开启工作攒钱与出海倒计时' }
+      { id: 'm8', phase: 'L3 第5-8周', title: '完成大模型 API 英文润色/批改工具与 FastAPI + SQLite + SSE + Docker 完整后端服务' },
+      { id: 'm9', phase: 'L3 第5-8周', title: '能脱稿用英文 2 分钟讲清自己的 AI 后端项目架构与 Bug 排查，写好英文 Cover Letter' },
+      { id: 'm10', phase: 'L4 第9-12周', title: '吃透 RAG 混合检索与量化评测，2027 春招投递外企/出海公司研发岗并定稿毕业论文' },
+      { id: 'm11', phase: 'L4 第13-24周', title: '纯手写 ReAct Agent + MCP，完成全英文 README 的王牌项目「HR+AI 智能招聘与合规 Agent」' },
+      { id: 'm12', phase: 'L4 第17-24周', title: '具备全英文技术/STAR 面试实战力（按需拿 G 类成绩或开启 N3 日语），2027 毕业稳步切入日新赛道' }
     ];
 
     function parseDateLocal(str) {
@@ -1911,12 +2014,16 @@
       updatedAt: 0,
       dailyChecks: {},
       workoutLogs: {},
+      ieltsNotes: {},
+      customIeltsUrl: '',
       milestonesDone: {}
     };
 
     let state = Object.assign({}, defaultState, loadLocal(STORAGE_KEY) || {});
     if (!TECH_BY_PHASE[state.phase]) state.phase = 'w1';
     if (!state.workoutLogs) state.workoutLogs = {};
+    if (!state.ieltsNotes) state.ieltsNotes = {};
+    if (typeof state.customIeltsUrl !== 'string') state.customIeltsUrl = '';
     if (state.autoWeek) {
       state.phase = computeAutoPhase(state.startDate).phase;
       state.selectedDay = todayDefault;
@@ -1946,6 +2053,7 @@
         : Object.assign({}, defaultState, remoteObj, localObj);
       base.dailyChecks = Object.assign({}, remoteNewer ? localObj.dailyChecks : remoteObj.dailyChecks, remoteNewer ? remoteObj.dailyChecks : localObj.dailyChecks);
       base.workoutLogs = Object.assign({}, remoteNewer ? localObj.workoutLogs : remoteObj.workoutLogs, remoteNewer ? remoteObj.workoutLogs : localObj.workoutLogs);
+      base.ieltsNotes = Object.assign({}, remoteNewer ? localObj.ieltsNotes : remoteObj.ieltsNotes, remoteNewer ? remoteObj.ieltsNotes : localObj.ieltsNotes);
       base.milestonesDone = Object.assign({}, remoteNewer ? localObj.milestonesDone : remoteObj.milestonesDone, remoteNewer ? remoteObj.milestonesDone : localObj.milestonesDone);
       if (!TECH_BY_PHASE[base.phase]) base.phase = 'w1';
       return base;
@@ -2071,9 +2179,9 @@
       const tier = PHASE_META[phase].tier;
       return [
         { slot: 'morning', cls: '', tag: `计算机 · ${tier}`, ...TECH_BY_PHASE[phase][dayId] },
-        { slot: 'afternoon', cls: 'grad', tag: '毕业与求职', ...AFTERNOON_BY_DAY[dayId] },
+        { slot: 'afternoon', cls: 'grad', tag: '毕业与日新求职', ...AFTERNOON_BY_DAY[dayId] },
         { slot: 'evening_fit', cls: 'fit', tag: `健身分化 · ${tier}`, ...WORKOUT_BY_TIER[tier][dayId] },
-        { slot: 'night_ielts', cls: 'ielts', tag: `雅思 · ${tier}`, ...IELTS_BY_TIER[tier][dayId] }
+        { slot: 'night_ielts', cls: 'ielts', tag: `英语(G类) · ${tier}`, ...IELTS_BY_TIER[tier][dayId] }
       ];
     }
 
@@ -2121,6 +2229,57 @@
 
       document.getElementById('startDateInput').value = state.startDate;
       document.getElementById('phaseSelect').value = state.phase;
+      const urlInput = document.getElementById('customIeltsUrlInput');
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = state.customIeltsUrl || '';
+    }
+
+    // IELTS Built-in Countdown Timer (persists across UI re-renders)
+    let ieltsTimerEnd = 0;
+    let ieltsTimerLabel = '';
+    let ieltsTimerId = null;
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function updateIeltsTimerUI() {
+      const el = document.getElementById('ieltsTimerReadout');
+      if (!el) return;
+      if (!ieltsTimerEnd) {
+        el.textContent = '计时器就绪';
+        el.classList.remove('running');
+        return;
+      }
+      const left = Math.max(0, Math.ceil((ieltsTimerEnd - Date.now()) / 1000));
+      if (left <= 0) {
+        const doneLabel = ieltsTimerLabel;
+        stopIeltsTimer(false);
+        el.textContent = `${doneLabel} 时间到！`;
+        showToast(`⏰ ${doneLabel} 倒计时结束！`);
+        return;
+      }
+      el.textContent = `${ieltsTimerLabel} ${formatMMSS(left)}`;
+      el.classList.add('running');
+    }
+    function startIeltsTimer(seconds, label) {
+      clearInterval(ieltsTimerId);
+      ieltsTimerEnd = Date.now() + seconds * 1000;
+      ieltsTimerLabel = label;
+      updateIeltsTimerUI();
+      ieltsTimerId = setInterval(updateIeltsTimerUI, 500);
+      showToast(`已开始 ${label} 倒计时`);
+    }
+    function stopIeltsTimer(notify = true) {
+      clearInterval(ieltsTimerId);
+      ieltsTimerId = null;
+      ieltsTimerEnd = 0;
+      ieltsTimerLabel = '';
+      updateIeltsTimerUI();
+      if (notify) showToast('计时器已停止');
+    }
+    function safeExternalUrl(raw) {
+      const s = String(raw || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
     }
 
     function renderWeekStrip() {
@@ -2165,6 +2324,9 @@
       const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
       const logKey = `${getTodayDateStr()}_d${state.selectedDay}`;
       const savedLog = (state.workoutLogs && state.workoutLogs[logKey]) || '';
+      const savedIeltsNote = (state.ieltsNotes && state.ieltsNotes[logKey]) || '';
+      const customUrl = safeExternalUrl(state.customIeltsUrl);
+      const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       const box = document.getElementById('todayTasksContainer');
       box.innerHTML = getTasksForDay(state.selectedDay, state.phase).map(t => {
@@ -2194,6 +2356,54 @@
           `;
         } else if (t.steps) {
           bodyHtml = `<ul class="step-list">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>`;
+        }
+
+        let ieltsBenchHtml = '';
+        if (t.slot === 'afternoon') {
+          ieltsBenchHtml = `
+            <div class="ielts-bench">
+              <div class="ielts-bench-head">
+                <span class="ielts-bench-title" style="color:var(--grad-color);">🌏 日本 &amp; 新加坡就业市场直达站（免费逛真实 JD 与薪资）</span>
+              </div>
+              <div class="quick-links">
+                <a class="q-chip" href="https://www.tokyodev.com/" target="_blank" rel="noopener noreferrer">🇯🇵 TokyoDev ↗</a>
+                <a class="q-chip" href="https://japan-dev.com/" target="_blank" rel="noopener noreferrer">🇯🇵 Japan Dev ↗</a>
+                <a class="q-chip" href="https://nodeflair.com/jobs" target="_blank" rel="noopener noreferrer">🇸🇬 NodeFlair ↗</a>
+                <a class="q-chip" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener noreferrer">LinkedIn Jobs ↗</a>
+                <a class="q-chip" href="https://wellfound.com/jobs" target="_blank" rel="noopener noreferrer">Wellfound AI岗 ↗</a>
+                <a class="q-chip" href="https://www.levels.fyi/" target="_blank" rel="noopener noreferrer">Levels.fyi 查薪资 ↗</a>
+              </div>
+            </div>
+          `;
+        } else if (t.slot === 'night_ielts') {
+          const escText = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          ieltsBenchHtml = `
+            <div class="ielts-bench">
+              <div class="ielts-bench-head">
+                <span class="ielts-bench-title">🎧 职场英语(G类)随手练工作台（点开即听 / 计时 / 随手写）</span>
+                <span id="ieltsTimerReadout" class="timer-readout">计时器就绪</span>
+              </div>
+              <div class="quick-links">
+                <a class="q-chip accent" href="https://ielts.org/take-ielts/preparation/free-resources/sample-test-questions" target="_blank" rel="noopener noreferrer">官方G类样题 ↗</a>
+                <a class="q-chip" href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests/familiarisation-test" target="_blank" rel="noopener noreferrer">官方机考模拟 ↗</a>
+                <a class="q-chip" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener noreferrer">BBC 精听 ↗</a>
+                <a class="q-chip" href="https://dictionary.cambridge.org/zhs/" target="_blank" rel="noopener noreferrer">剑桥词典 ↗</a>
+                ${customUrl ? `<a class="q-chip accent" href="${escAttr(customUrl)}" target="_blank" rel="noopener noreferrer">我的刷题/资料 ↗</a>` : ''}
+              </div>
+              <div class="quick-links">
+                <button type="button" class="q-chip" data-timer="60" data-label="口语60s">⏱ 口语 60s</button>
+                <button type="button" class="q-chip" data-timer="120" data-label="面试2分">⏱ 面试 2m</button>
+                <button type="button" class="q-chip" data-timer="1200" data-label="阅读20分">⏱ 阅读 20m</button>
+                <button type="button" class="q-chip" data-timer="1800" data-label="邮件30分">⏱ 邮件 30m</button>
+                <button type="button" class="q-chip" id="stopIeltsTimerBtn">停止</button>
+              </div>
+              <textarea id="ieltsNoteInput" class="ielts-textarea" placeholder="在这里随手敲今日英文邮件/项目介绍，或记下 5 组日新职场高频表达（自动云同步到手机和电脑）...">${escText(savedIeltsNote)}</textarea>
+              <div class="ielts-bench-actions">
+                <span class="brand-sub">写完点右侧复制，贴给 AI 即可改成地道外企/日新职场表达</span>
+                <button type="button" id="copyIeltsPromptBtn" class="btn sm">复制 AI 批改指令</button>
+              </div>
+            </div>
+          `;
         }
 
         let hintHtml = '';
@@ -2242,6 +2452,7 @@
                 </div>
               </div>
               ${bodyHtml}
+              ${ieltsBenchHtml}
               ${hintHtml}
               ${checkHtml}
             </div>
@@ -2260,6 +2471,38 @@
         logInput.addEventListener('input', e => {
           state.workoutLogs[logKey] = e.target.value;
           persistState(true);
+        });
+      }
+
+      const ieltsInput = document.getElementById('ieltsNoteInput');
+      if (ieltsInput) {
+        ieltsInput.addEventListener('input', e => {
+          state.ieltsNotes[logKey] = e.target.value;
+          persistState(true);
+        });
+      }
+      box.querySelectorAll('[data-timer]').forEach(btn => btn.addEventListener('click', () => {
+        startIeltsTimer(Number(btn.dataset.timer), btn.dataset.label);
+      }));
+      const stopBtn = document.getElementById('stopIeltsTimerBtn');
+      if (stopBtn) stopBtn.addEventListener('click', () => stopIeltsTimer(true));
+      updateIeltsTimerUI();
+
+      const copyPromptBtn = document.getElementById('copyIeltsPromptBtn');
+      if (copyPromptBtn) {
+        copyPromptBtn.addEventListener('click', async () => {
+          const text = ((state.ieltsNotes && state.ieltsNotes[logKey]) || '').trim();
+          if (!text) {
+            showToast('请先在上方框里写几句英文再复制');
+            return;
+          }
+          const prompt = `请你作为新加坡/日本国际化科技公司的技术面试官兼英语教练，帮我逐句批改下面这段练习英文（职场邮件 / 面试口述 / G类写作）：\n1. 标出所有语法硬伤（单复数、时态、冠词、主谓一致）；\n2. 指出中式英语，并改写成国际职场里更自然、简洁、专业的表达；\n3. 不要帮我整篇代写，保留我的原意并说明改写原因。\n\n我的原文：\n${text}`;
+          try {
+            await navigator.clipboard.writeText(prompt);
+            showToast('已复制 AI 批改指令，直接粘贴发给 AI 即可');
+          } catch (e) {
+            showToast('复制失败，请手动全选文本框内容复制');
+          }
         });
       }
     }
@@ -2368,6 +2611,16 @@
       state.phase = computeAutoPhase(state.startDate).phase;
       saveAndRender();
       showToast('已更新开工日期');
+    });
+    document.getElementById('customIeltsUrlInput').addEventListener('change', e => {
+      const val = e.target.value.trim();
+      if (val && !/^https?:\/\//i.test(val)) {
+        showToast('网址请以 https:// 或 http:// 开头');
+        return;
+      }
+      state.customIeltsUrl = val;
+      saveAndRender();
+      showToast(val ? '已添加你的自定义雅思刷题入口' : '已清除自定义入口');
     });
 
     function jumpToAutoToday() {
