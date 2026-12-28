@@ -369,16 +369,77 @@
     }
     .log-input:focus { border-color: var(--primary); background: var(--surface); }
 
+    .hint-drawer {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--code-soft);
+      overflow: hidden;
+    }
+    .hint-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--code-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .hint-drawer summary::-webkit-details-marker { display: none; }
+    .hint-chevron { font-size: 11px; transition: transform 0.16s ease; opacity: 0.8; }
+    .hint-drawer[open] .hint-chevron { transform: rotate(90deg); }
+    .hint-body {
+      padding: 10px 12px 11px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .hint-block-title { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .hint-lines { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 3px; }
+    .hint-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
     .check-footer {
       display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      padding-top: 8px;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 9px;
       border-top: 1px dashed var(--border);
       font-size: 12px;
       color: var(--muted);
     }
-    .check-footer strong { color: var(--ok); white-space: nowrap; }
+    .check-footer-head { font-weight: 700; color: var(--ok); font-size: 12px; }
+    .check-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .check-list li {
+      position: relative;
+      padding-left: 16px;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+    .check-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--ok);
+      font-weight: 700;
+    }
 
     /* Tables & Grid Cards */
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
@@ -1250,98 +1311,518 @@
     // ================= 2. 计算机 & AI（从易到难 -> 慢慢稳定） =================
     const TECH_BY_PHASE = {
       w1: {
-        1: { time: '09:00 – 09:45', title: '【45分钟】跑通 step1 前半部分 + TODO 1', steps: ['VS Code 打开 python_start/step1_c_to_python.py，点右上角 ▶ 运行', '对照顶部 C 语言例子，今天只写完 TODO 1（算跑步总公里数，4 行代码）'], check: '成功打印出「这周已经跑了 13.0 公里」今天就大功告成！' },
-        2: { time: '09:00 – 09:45', title: '【45分钟】写完 step1 的 TODO 2 和 TODO 3', steps: ['完成 input() 转整数判断和双指针反转列表（Python 交换写 a, b = b, a）', '写完一个 TODO 就立刻点运行验证'], check: '终端正确打印反转结果 [5, 4, 3, 2, 1]。' },
-        3: { time: '09:00 – 09:50', title: '【50分钟】认识字典 dict：step2 示范 + TODO 1', steps: ['打开 step2_dict_and_function.py，理解 dict 就是现成的 O(1) 哈希表', '今天只完成 TODO 1（查单词释义，查不到就加进去）'], check: '能动态把新词存进 vocab 并打印出来。' },
-        4: { time: '09:00 – 09:50', title: '【50分钟】写第一个函数：step2 TODO 2', steps: ['完成 count_long_words(word_dict) 统计长度 ≥8 的单词个数', '体会不用写指针和返回值类型声明的清爽感'], check: '准确打印符合条件的单词数量。' },
-        5: { time: '09:00 – 09:50', title: '【50分钟】初识文件存盘：跑通 step3 的 2 个示范', steps: ['先直接运行 step3_save_to_file.py，点开新生成的 demo_note.txt 和 demo_words.json', '搞懂 "a" 追加、"w" 覆盖、"r" 读取的区别'], check: '明白软件怎么让数据关机不丢失。' },
-        6: { time: '09:00 – 10:00', title: '【60分钟】写 15 行「跑步打卡小记录器」（step3 TODO）', steps: ['输入今天跑了几公里 → 追加写进 my_running_log.txt → 读取打印全部历史', '关掉终端再运行一次测试数据持久化'], check: '第 2 次运行时，第 1 次记的公里数依然显示！' },
-        7: { time: '休息日', title: '周日不写代码（花 10 分钟翻看本周笔记）', steps: ['第 1 周做到零中断就已经非常厉害，今天安心放松'], check: '对写代码没有抵触感。' }
+        1: {
+          time: '09:00 – 09:45',
+          title: '【45分钟】跑通 step1 示范 + 完成 TODO 1（4 行代码）',
+          steps: [
+            '打开 VS Code → 点「打开文件夹」选中桌面「2027成长与出海计划」',
+            '点开左侧 python_start/step1_c_to_python.py，先原样运行一遍看示范 1 和 2',
+            '滚到「周一任务 TODO 1」的两条虚线之间，照着示范 1 写 4 行代码算出总公里数'
+          ],
+          hint: {
+            start: '如果 VS Code 右上角没有 ▶ 按钮，按键盘 Control + `（Tab 键上方波浪键）打开底部黑框，输入：python3 python_start/step1_c_to_python.py 回车！每次改完代码先按 Command + S 保存再运行。',
+            lines: [
+              '第 1 行：新建总和变量 run_total = 0',
+              '第 2 行：写循环 for km in runs: （末尾必须是英文冒号）',
+              '第 3 行：按一下 Tab 缩进 4 空格，写 run_total += km',
+              '第 4 行：顶格写 print(f"这周已经跑了 {run_total} 公里")'
+            ],
+            snippet: 'run_total = 0\nfor km in runs:\n    run_total += km\nprint(f"这周已经跑了 {run_total} 公里")',
+            pitfall: '常见报错：① 用了中文冒号「：」；② 忘记缩进；③ 改完代码忘了按 Command + S 保存就直接跑。'
+          },
+          checks: [
+            '运行结果：终端完整打印出「这周已经跑了 13.0 公里」，且全程无红色报错',
+            '防写死验证：把 runs 临时改成 [4.2, 5.0, 3.8, 2.0] 保存再跑，输出自动变成 15.0 公里',
+            '理解自检：自己能说出 Python 里冒号「:」和缩进代替了 C 语言的什么符号（大括号 {}）'
+          ]
+        },
+        2: {
+          time: '09:00 – 09:45',
+          title: '【45分钟】完成 step1 的 TODO 2（输入判断）与 TODO 3（双指针反转）',
+          steps: [
+            '继续在 python_start/step1_c_to_python.py 里写完 TODO 2 和 TODO 3',
+            '每写完 1 个 TODO 就先按 Command+S 保存并运行验证，不要两个写完才一起跑'
+          ],
+          hint: {
+            start: '光标直接放到 step1 文件里 TODO 2 和 TODO 3 标好的两条虚线之间。',
+            lines: [
+              'TODO 2：用 text = input("今天做了几道算法题: ") 读输入 → count = int(text) 转数字 → 用 if count >= 1: 判断打印',
+              'TODO 3：while left < right: → 缩进交换 arr[left], arr[right] = arr[right], arr[left] → left += 1 和 right -= 1 → 顶格 print("反转结果:", arr)'
+            ],
+            snippet: 'while left < right:\n    arr[left], arr[right] = arr[right], arr[left]\n    left += 1\n    right -= 1\nprint("反转结果:", arr)',
+            pitfall: '避坑：input() 读进来永远是字符串，直接和数字 1 比较会报 TypeError，必须先套 int(...)！'
+          },
+          checks: [
+            'TODO 2 测试 1：输入 2 回车 → 打印「今天保持手感了！」',
+            'TODO 2 测试 2：重跑输入 0 回车 → 打印「今晚补 1 道简单的也行！」',
+            'TODO 3 结果：终端打印「反转结果: [5, 4, 3, 2, 1]」，且改列表长度（如 4 个数）依然反转正确'
+          ]
+        },
+        3: {
+          time: '09:00 – 09:50',
+          title: '【50分钟】认识字典 dict：step2 示范 + TODO 1（查词与加词）',
+          steps: [
+            '打开 python_start/step2_dict_and_function.py，先运行一遍看懂示范',
+            '在 TODO 1 虚线内写 7 行代码：查单词，查到就打印中文，查不到就让用户输入并存入 vocab'
+          ],
+          hint: {
+            start: '在 VS Code 底部终端运行：python3 python_start/step2_dict_and_function.py',
+            lines: [
+              '第 1 行：eng = input("请输入英文单词: ").strip()',
+              '第 2-3 行：if eng in vocab: 缩进 print(vocab[eng])',
+              '第 4-7 行：else: 缩进问中文 chn = input(...) → 写入字典 vocab[eng] = chn → 调用 print_all_words(vocab)'
+            ],
+            snippet: 'eng = input("请输入英文单词: ").strip()\nif eng in vocab:\n    print("意思:", vocab[eng])\nelse:\n    chn = input("还没收录，请输入中文: ").strip()\n    vocab[eng] = chn\n    print_all_words(vocab)',
+            pitfall: '避坑：.strip() 用来去掉不小心多按的空格；dict 查键用方括号 vocab[eng]，不是圆括号！'
+          },
+          checks: [
+            '查已有词测试：输入 resilient → 直接打印出「有韧性的，能迅速恢复的」',
+            '新增词测试：重跑输入 pragmatic → 提示输中文「务实的」后，下方生词本里出现 pragmatic -> 务实的',
+            '理解自检：能说出 Python 字典 dict 对应 408 数据结构里的哪一种结构（哈希表）'
+          ]
+        },
+        4: {
+          time: '09:00 – 09:50',
+          title: '【50分钟】写第一个函数：step2 TODO 2（统计长单词）',
+          steps: [
+            '在 step2_dict_and_function.py 的 TODO 2 虚线间定义函数 count_long_words(word_dict)',
+            '在函数外顶格调用该函数并打印返回结果'
+          ],
+          hint: {
+            start: '在 step2 底部虚线之间写 def 函数，写完保存运行。',
+            lines: [
+              '定义函数：def count_long_words(word_dict):',
+              '内部计数：count = 0 → for eng in word_dict: → if len(eng) >= 8: → count += 1',
+              '返回结果：在 for 循环外（但仍在函数内）写 return count',
+              '顶格调用：print("长单词个数:", count_long_words(vocab))'
+            ],
+            snippet: 'def count_long_words(word_dict):\n    count = 0\n    for eng in word_dict:\n        if len(eng) >= 8:\n            count += 1\n    return count',
+            pitfall: '避坑：return count 必须和 for 对齐（缩进 1 级），如果缩进到 for 里面，循环第一圈就会提前结束！'
+          },
+          checks: [
+            '初始结果正确：不加新词时打印出 4（resilient/mitigate/feasible/lucrative 长度都 >=8）',
+            '边界验证：输入短词 cat 后数字仍为 4；输入长词 algorithm 后数字自动变成 5',
+            '理解自检：知道 return 和 print 的区别（return 把值交回给调用者，print 只是显示在屏幕）'
+          ]
+        },
+        5: {
+          time: '09:00 – 09:50',
+          title: '【50分钟】初识文件存盘：跑通 step3 的 2 个示范并观察文件',
+          steps: [
+            '今天不用写新代码！打开 python_start/step3_save_to_file.py 直接运行 2 遍',
+            '在 VS Code 左侧文件列表找到新生成的 demo_note.txt 和 demo_words.json 点开看看'
+          ],
+          hint: {
+            start: '运行命令：python3 python_start/step3_save_to_file.py，然后连续跑第 2 遍看两个文件的变化。',
+            lines: [
+              '观察 demo_note.txt：因为用了 "a"（追加模式），跑 2 遍里面会出现 2 行记录',
+              '观察 demo_words.json：因为用了 "w"（覆盖模式），跑 2 遍里面还是只有 1 份完整字典'
+            ],
+            snippet: 'with open("demo_note.txt", "a", encoding="utf-8") as f:\n    f.write("一行文字\\n")',
+            pitfall: '避坑：encoding="utf-8" 和 ensure_ascii=False 是防止中文乱码的黄金搭档，记住它们即可。'
+          },
+          checks: [
+            '实操观察：左侧目录成功出现 demo_note.txt 和 demo_words.json 且点开中文显示正常',
+            '对比验证：连跑 2 遍后，确认 demo_note.txt 变长了一行，而 demo_words.json 结构不变',
+            '理解自检：能用大白话说清 "a"、"w"、"r" 三个字母各自代表什么意思'
+          ]
+        },
+        6: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】写 15 行「跑步打卡小记录器」（step3 TODO）',
+          steps: [
+            '在 step3_save_to_file.py 底部虚线之间，照着示范 1 写一个跑步日志脚本',
+            '运行 2 次测试：每次输入公里数和感受，确认历史记录持续累加'
+          ],
+          hint: {
+            start: '照抄示范 1 的 with open 结构，只把文件名改成 "my_running_log.txt"！',
+            lines: [
+              '读取输入：km = input("今天跑了几公里？: ").strip() 和 feeling = input("感受: ").strip()',
+              '追加写入：with open("my_running_log.txt", "a", encoding="utf-8") as f: → f.write(f"跑步 {km}km | {feeling}\\n")',
+              '读取打印：with open("my_running_log.txt", "r", encoding="utf-8") as f: → print(f.read())'
+            ],
+            snippet: 'with open("my_running_log.txt", "a", encoding="utf-8") as f:\n    f.write(f"跑步 {km} 公里 | 感受：{feeling}\\n")',
+            pitfall: '避坑：写入字符串末尾一定要加 \\n，不然两次跑步记录会粘在同一行里！'
+          },
+          checks: [
+            '第 1 次运行：输入 3.5 和「轻松」，生成 my_running_log.txt 并正确打印',
+            '持久化验证：关掉终端重新运行输入 4.0 和「微喘」，屏幕上同时显示两条历史记录',
+            '文件核对：直接在 VS Code 点开 my_running_log.txt，每一条记录都整齐独占一行'
+          ]
+        },
+        7: {
+          time: '休息日',
+          title: '周日不写代码（只花 10 分钟翻看本周笔记）',
+          steps: ['回顾本周自己跑通的 3 个文件，把容易写错的 2 个小细节记在纸上', '其余时间彻底放松'],
+          checks: [
+            '确认本周 step1、step2、step3 均已跑通',
+            '下周心态轻松，没有任何畏难情绪'
+          ]
+        }
       },
       w2: {
-        1: { time: '09:00 – 10:00', title: '【60分钟】启动 step4：只填 TODO 1 (save_words)', steps: ['打开 step4_first_mini_project.py（80 行生词本骨架已搭好）', '今天只填完 3 行 save_words 函数，运行测试菜单退出'], check: '菜单正常弹出，选 4 优雅退出。' },
-        2: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 2 (add_word)', steps: ['完成添加单词并自动调用 save_words 落盘', '运行选「1」录入今天背的 2 个雅思单词'], check: '文件夹生成 ielts_words.json 并存好了刚录的词。' },
-        3: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 3 (随机抽查)', steps: ['用 random.choice 随机抽词考自己', '空词库时友好提示不红字报错'], check: '选「2」可以正常随机抽词测验。' },
-        4: { time: '09:00 – 10:00', title: '【60分钟】step4 只填 TODO 4 (查看全部)', steps: ['遍历打印所有已存单词和释义', '1～4 菜单全部亲手跑一遍'], check: '人生第一个完整 80 行小项目正式完工！' },
-        5: { time: '09:00 – 10:00', title: '【60分钟】排错 + 新增「5.查找单词」选项', steps: ['故意乱敲字母回车测试程序边界', '照葫芦画瓢给菜单新增一个查单个词的功能'], check: '体会往自己项目里加新功能的成就感。' },
-        6: { time: '09:00 – 10:15', title: '【75分钟】脱稿练习：空白文件写 25 行学习时长统计', steps: ['新建 study_log.py，用「四步法」先写 4 句中文 # 注释', '一次翻译 1 句立刻按运行，统计总分钟数并存进 txt'], check: '第一次不靠别人骨架，独立从零跑通程序！' },
-        7: { time: '休息日', title: '周日休息（可选：20 分钟写 1 道两数之和）', steps: ['保持零压力，有兴致用 dict 写一遍两数之和'], check: '轻松休整。' }
+        1: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】启动 step4：只填 TODO 1（save_words，仅 2 行）',
+          steps: [
+            '打开 python_start/step4_first_mini_project.py，先通读一遍 main() 菜单骨架（很像 C 的 while+switch）',
+            '删掉 save_words 里的 pass，填入 2 行保存 JSON 的代码，保存运行'
+          ],
+          hint: {
+            start: '在终端运行：python3 python_start/step4_first_mini_project.py',
+            lines: [
+              '看懂 DATA_FILE 变量（等于 "ielts_words.json"）',
+              '把 step3 示范 2 里 json.dump 那 2 行照搬进 save_words(words) 函数内，注意缩进 4 空格'
+            ],
+            snippet: 'def save_words(words):\n    with open(DATA_FILE, "w", encoding="utf-8") as f:\n        json.dump(words, f, ensure_ascii=False, indent=2)',
+            pitfall: '避坑：记得把原来占位的 pass 删掉；json.dump 的第一个参数是 words，第二个参数是 f。'
+          },
+          checks: [
+            '菜单启动：终端打印「欢迎打开你的雅思生词本！当前共收录 0 个单词。」和 1~4 菜单',
+            '退出测试：输入 4 按回车，打印「今天辛苦了，拜拜！」并干净退出无报错',
+            '理解自检：看懂为什么 main() 里用 while True 死循环配 break 做交互菜单'
+          ]
+        },
+        2: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】step4 只填 TODO 2（add_word 添加并存盘）',
+          steps: [
+            '在 step4 的 add_word(words) 函数里写 5 行代码：读英文、读中文、存字典、调 save_words',
+            '运行程序选 1 录入今天背的 2 个雅思词，再选 4 退出并重开验证'
+          ],
+          hint: {
+            start: '定位到 step4 里的 def add_word(words):，删掉 pass 后写 5 行。',
+            lines: [
+              'eng = input("英文单词: ").strip()',
+              'chn = input("中文意思: ").strip()',
+              'words[eng] = chn',
+              'save_words(words)  # 调用你昨天刚写好的保存函数！',
+              'print(f"已保存：{eng} -> {chn}")'
+            ],
+            snippet: 'words[eng] = chn\nsave_words(words)\nprint(f"已保存：{eng} -> {chn}")',
+            pitfall: '避坑：别忘了在函数里调用 save_words(words)，否则退出程序词库就白录了！'
+          },
+          checks: [
+            '存盘验证：选 1 录入 2 个词后，左侧文件夹出现 ielts_words.json，点开中文正常',
+            '重启验证：选 4 退出后重新运行脚本，欢迎语自动显示「当前共收录 2 个单词」',
+            '连续录入测试：在同一次运行里连续选两次 1 都能正常保存'
+          ]
+        },
+        3: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】step4 只填 TODO 3（quiz_one 随机抽查）',
+          steps: [
+            '在 step4 的 quiz_one(words) 里先判断词库是否为空，再用 random.choice 随机抽词',
+            '运行选 2 考考自己昨天录进去的单词'
+          ],
+          hint: {
+            start: '定位到 def quiz_one(words):，注意文件顶部已经帮你 import random 了。',
+            lines: [
+              '空库判断：if not words: → 缩进 print("词库还是空的！") → return',
+              '随机抽键：eng = random.choice(list(words.keys()))',
+              '互动揭晓：input(f"【{eng}】是什么意思？按回车看答案") → print("答案:", words[eng])'
+            ],
+            snippet: 'if not words:\n    print("词库还是空的，先选 1 加词！")\n    return\neng = random.choice(list(words.keys()))',
+            pitfall: '避坑：random.choice 只能从列表抽，不能直接抽 dict.keys()，必须外面包一层 list(...)！'
+          },
+          checks: [
+            '抽查测试：选 2 弹出英文单词，按回车后正确打印出对应中文意思',
+            '空库防崩测试：把 ielts_words.json 临时改名后运行选 2，友好提示空词库而不红字崩溃',
+            '理解自检：明白为什么要在 random.choice 里套一层 list(...)'
+          ]
+        },
+        4: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】step4 只填 TODO 4（show_all 查看全部）',
+          steps: [
+            '完成 show_all(words) 遍历打印全部词条',
+            '完整走一遍「1添加 → 3查看全部 → 2抽查 → 4退出」闭环！'
+          ],
+          hint: {
+            start: '照着 step2 里学过的 print_all_words 函数写就行，只有 5 行！',
+            lines: [
+              '先判空：if not words: print("词库为空") 并 return',
+              '再遍历：for eng, chn in words.items(): print(f"  {eng} -> {chn}")'
+            ],
+            snippet: 'for eng, chn in words.items():\n    print(f"  {eng} -> {chn}")',
+            pitfall: '避坑：遍历字典同时取键和值必须加 .items()，别漏掉括号！'
+          },
+          checks: [
+            '全功能通关：菜单 1、2、3、4 全部无报错跑通',
+            '排版整齐：选 3 时每个单词独占一行、英文中文清晰对齐',
+            '里程碑达成：亲手完成了人生第一个完整的 80 行 Python 软件项目！'
+          ]
+        },
+        5: {
+          time: '09:00 – 10:00',
+          title: '【60分钟】排错实战 + 给生词本新增「5.查找单词」',
+          steps: [
+            '故意在菜单输入字母 abc 或直接回车测试会不会崩溃',
+            '在 step4 里自己新写一个函数 search_word(words)，并加到菜单选项 5 里'
+          ],
+          hint: {
+            start: '在 show_all 下方新增 def search_word(words):，再在 main() 的 if/elif 里加一条 elif choice == "5":。',
+            lines: [
+              '参考 step2 TODO 1：让用户输入 eng → 如果 eng in words 打印释义，否则提示没找到',
+              '别忘了同步把菜单提示文字改成 1~5，把退出改成 6（或者把查找放 4、退出改 5）'
+            ],
+            snippet: 'elif choice == "5":\n    search_word(words)',
+            pitfall: '避坑：如果把退出改成了 5，别忘把原来 elif choice == "4": break 的数字一起改掉！'
+          },
+          checks: [
+            '边界抗压：菜单输入乱码、空格、直接回车都不会红字崩掉',
+            '新功能可用：选查找功能，输已存词显示中文，输不存在词友好提示「未收录」',
+            '真实能力突破：证明你已经能自己往现有程序里扩展新需求了'
+          ]
+        },
+        6: {
+          time: '09:00 – 10:15',
+          title: '【75分钟】脱稿练习：空白文件写 25 行「每日学习时长统计」',
+          steps: [
+            '在 python_start/ 新建空白文件 study_log.py',
+            '严格用「四步法」：先只写 4 句中文 # 注释，再一次翻译 1 句立刻按运行！'
+          ],
+          hint: {
+            start: '在 VS Code 左侧 python_start 文件夹点右键 → 新建文件 → 命名 study_log.py。',
+            lines: [
+              '# 1. 让用户输入今天代码、雅思、健身各花了多少分钟（转成 int）',
+              '# 2. 算出总分钟数，并换算成小时（total / 60，保留 1 位小数用 :.1f）',
+              '# 3. 打印总结（例如：今天共投入 135 分钟，约 2.3 小时！）',
+              '# 4. 追加写入 study_history.txt 文件保存'
+            ],
+            snippet: 'total = code_m + ielts_m + fit_m\nprint(f"今天共投入 {total} 分钟（约 {total / 60:.1f} 小时）")',
+            pitfall: '避坑：每写完 1 步就按 Command+S 运行一次！不要憋完 25 行才跑。'
+          },
+          checks: [
+            '完全独立：不复制旧代码，自己从空文件一行行敲完并跑通',
+            '计算准确：输入 60、40、50 → 输出总计 150 分钟（约 2.5 小时）',
+            '落盘成功：生成 study_history.txt 且跑 2 次后里面有 2 条记录'
+          ]
+        },
+        7: {
+          time: '休息日',
+          title: '周日休息（可选：20 分钟用 Python 写 1 道两数之和）',
+          steps: ['保持轻松，有兴致用 dict 写一遍经典两数之和感受比 C 简单多少'],
+          checks: ['完全放松，给第 3 周工程化蓄力']
+        }
       },
       w3: {
-        1: { time: '09:00 – 10:30', title: '【1.5小时】多文件拆分（storage.py + main.py）', steps: ['把生词本拆成读写和菜单两个文件', '用 from storage import ... 互相调用'], check: '明白大项目如何按职责分文件协作。' },
-        2: { time: '09:00 – 10:30', title: '【1.5小时】学会 try/except 异常处理', steps: ['保护文件读取与非法输入，故意把 json 删乱测试不崩溃'], check: '程序零红字崩溃。' },
-        3: { time: '09:00 – 10:30', title: '【1.5小时】venv 虚拟环境 + 安装 pytest', steps: ['运行 python3 -m venv .venv 并激活隔离环境', '用 pip install pytest 装入第一个测试库'], check: '终端亮出 (.venv)，pytest 正常运行。' },
-        4: { time: '09:00 – 10:30', title: '【1.5小时】写 3 个最简单的自动化测试', steps: ['新建 test_words.py，用 assert 测试添加单词和查不存在的词', '终端敲 pytest 跑自动验收'], check: '终端亮出绿色 3 passed！' },
-        5: { time: '09:00 – 10:30', title: '【1.5小时】加上 Type Hints 类型注解', steps: ['给函数标明参数与返回类型，为下月 FastAPI/Pydantic 铺路'], check: '代码清晰可读。' },
-        6: { time: '09:00 – 10:30', title: '【1.5小时】408 算法迁移：二叉树层序 + 栈括号匹配', steps: ['用 Python list 与 collections.deque 重写这两道经典题'], check: '两题本地跑通。' },
-        7: { time: '休息日', title: '周日整理目录与轻度复盘', steps: ['归整代码目录，准备下周 Git 实战'], check: '轻松休整。' }
+        1: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】多文件拆分（storage.py + main.py）',
+          steps: ['新建文件夹 wordbook/，把 load_words 和 save_words 剪贴到 storage.py', '在 main.py 顶部用 from storage import load_words, save_words 调用'],
+          hint: {
+            start: '先在桌面 2027成长与出海计划/ 下新建子文件夹 wordbook，再在里面建 storage.py 和 main.py。',
+            lines: ['storage.py 只放 json/os 导入和 load_words、save_words 两个函数', 'main.py 顶部写 from storage import load_words, save_words', '终端先 cd wordbook 再运行 python3 main.py'],
+            snippet: 'from storage import load_words, save_words',
+            pitfall: '避坑：如果报 ModuleNotFoundError，检查终端当前路径是不是在 wordbook 文件夹里面！'
+          },
+          checks: ['目录里只有 storage.py 和 main.py 两个清晰分工的文件', '运行 python3 main.py 添加/查看/退出功能与拆分前完全一致', '能口头讲清拆分后修改存盘格式时为什么不用动 main.py']
+        },
+        2: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】学会 try/except 异常处理（程序防崩盾牌）',
+          steps: ['给 load_words 加上 try/except 防止 JSON 文件损坏报错', '给需要输数字的脚本加上 ValueError 捕获提示重新输入'],
+          hint: {
+            start: '把可能出错的那几行包进 try: 块里，下面接 except json.JSONDecodeError:。',
+            lines: ['故意用编辑器打开 ielts_words.json 乱删掉一个括号制造坏文件', '用 try/except 捕获后打印「词库文件已损坏，将启用空词库」并返回 {}'],
+            snippet: 'try:\n    return json.load(f)\nexcept json.JSONDecodeError:\n    print("文件损坏，使用空词库")\n    return {}',
+            pitfall: '避坑：不要偷懒把整个程序塞进一个巨大的 try/except: pass，只包住可能出错的那两三行！'
+          },
+          checks: ['故意把 json 文件删乱，运行 main.py 友好提示而不红字退出', '输字母代替数字时提示「请输入纯数字」而不崩溃', '能说出 ValueError 和 FileNotFoundError 分别在什么场景触发']
+        },
+        3: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】venv 虚拟环境 + 安装第一个第三方库 pytest',
+          steps: ['在 wordbook 目录用终端创建并激活独立虚拟环境 .venv', '用 pip install pytest 安装测试工具，并导出 requirements.txt'],
+          hint: {
+            start: '在 VS Code 底部终端先 cd 到 wordbook 目录，依次输入下方 3 条命令。',
+            lines: ['创建环境：python3 -m venv .venv', '激活环境（Mac）：source .venv/bin/activate', '安装包：pip install pytest && pip freeze > requirements.txt'],
+            snippet: 'python3 -m venv .venv\nsource .venv/bin/activate\npip install pytest',
+            pitfall: '避坑：激活成功后终端最前面会出现 (.venv) 字样；新开终端窗口需要再执行一次 source 激活。'
+          },
+          checks: ['终端命令行最前面出现 (.venv) 标志', '输入 pytest --version 能正常打印版本号', '目录里生成了 requirements.txt 且里面包含 pytest']
+        },
+        4: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】写 3 个最简单的 pytest 自动化测试',
+          steps: ['在 wordbook 下新建 test_storage.py', '写 3 个 test_ 开头的函数用 assert 验证读写与查词逻辑，运行 pytest'],
+          hint: {
+            start: 'pytest 会自动扫描所有 test_*.py 文件里 def test_*(): 函数！',
+            lines: ['测试 1：保存一个临时字典再读回来，assert loaded["apple"] == "苹果"', '测试 2：查询不存在的词 assert loaded.get("none") is None', '测试 3：新增词后 assert len(loaded) == 原数量 + 1'],
+            snippet: 'def test_save_and_load(tmp_path):\n    assert 1 + 1 == 2  # 先跑通最简断言，再替换成调用你的函数',
+            pitfall: '避坑：测试函数名必须以 test_ 开头，不然 pytest 找不到它！'
+          },
+          checks: ['终端输入 pytest 后出现醒目绿色「3 passed」', '故意把某个 assert 改成错的再跑 pytest，确认它能精准亮红报错揪出 Bug', '改回正确后重新全绿通过']
+        },
+        5: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】加上 Type Hints 类型注解（衔接 C 语言思维）',
+          steps: ['给 storage.py 和 main.py 的函数参数与返回值加上明确类型标注', '体会 VS Code 鼠标悬停和自动补全变聪明的爽感'],
+          hint: {
+            start: '在参数名后加冒号和类型，在括号后加 -> 返回类型。',
+            lines: ['例如：def load_words() -> dict[str, str]: 或 def load_words() -> dict:', '保存函数无返回值写 -> None', '注：Mac 系统自带 Python 3.9，写 dict[str, str] 需在文件第一行加 from __future__ import annotations'],
+            snippet: 'from __future__ import annotations\ndef save_words(words: dict[str, str]) -> None:',
+            pitfall: '避坑：Python 3.9 里如果没加第一行 __future__，直接写 dict[str, str] 可能会报 TypeError！'
+          },
+          checks: ['所有核心函数均已补齐参数类型与返回类型注解', '加上注解后重新运行 python3 main.py 和 pytest 全部正常通过', '能看懂为什么现代 FastAPI / Pydantic 框架离不开类型注解']
+        },
+        6: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】408 算法迁移：二叉树层序遍历 + 栈括号匹配',
+          steps: ['新建 algo_practice.py，用 Python list 当栈写有效括号匹配', '用 collections.deque 当队列写二叉树 BFS 层序遍历'],
+          hint: {
+            start: 'from collections import deque 导入双端队列，popleft() 就是 O(1) 出队！',
+            lines: ['括号匹配：左括号入栈 stack.append(ch)，遇右括号检查栈顶配对后 stack.pop()', '层序遍历：先用极简 class TreeNode 建 3 个节点，deque 入队根节点，while q: 循环出队'],
+            snippet: 'from collections import deque\nq = deque([root])\nwhile q:\n    node = q.popleft()',
+            pitfall: '避坑：不要用 list.pop(0) 当队列（那是 O(n)），用 deque.popleft() 才是 O(1)！'
+          },
+          checks: ['括号匹配测 "()[]{}" 返回 True，测 "(]" 和 "(((" 返回 False', '层序遍历按从上到下、从左到右输出正确节点值列表', '体会用 Python 写 408 数据结构比 C 省掉一半内存管理代码']
+        },
+        7: {
+          time: '休息日',
+          title: '周日整理目录与轻度复盘',
+          steps: ['确认 wordbook 目录干干净净，下周学习用 Git 上传 GitHub'],
+          checks: ['轻松休整，下周开始版本管理']
+        }
       },
       w4: {
-        1: { time: '09:00 – 10:30', title: '【1.5小时】Git 本地版本控制入门', steps: ['在生词本目录练熟 git init / status / add / commit / log'], check: '看到 2 条以上清晰提交记录。' },
-        2: { time: '09:00 – 10:30', title: '【1.5小时】把「命令行雅思生词本」推上 GitHub', steps: ['配置 .gitignore 过滤 .venv，推送人生第一个完整代码仓库'], check: 'GitHub 主页出现你的生词本工程！' },
-        3: { time: '09:00 – 10:30', title: '【1.5小时】写第一份中英文 README.md', steps: ['写清项目用途、安装步骤、运行和 pytest 测试方式'], check: '外人点进仓库一眼看懂怎么跑。' },
-        4: { time: '09:00 – 10:30', title: '【1.5小时】独立写第二个 50 行工具「日常记账本」', steps: ['不看骨架用四步法完成记开销与按分类汇总，并 Git 提交'], check: '彻底摆脱不会下手的恐惧。' },
-        5: { time: '09:00 – 10:30', title: '【1.5小时】刷 2 道力扣基础题（哈希表 + 双指针）', steps: ['字母异位词分组 + 盛最多水的容器，写清复杂度注释'], check: '全部 Accepted。' },
-        6: { time: '09:00 – 10:30', title: '【1.5小时】第 1 个月能力验收小测', steps: ['45 分钟内从空文件夹完成：建 venv → 写脚本+2测试 → git 提交'], check: '正式毕业告别纯做题新手期！' },
-        7: { time: '休息日', title: '周日休整 + 备好大模型 API Key', steps: ['准备下个月写出你的第一个真实 AI 程序'], check: 'Key 妥善保存。' }
+        1: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】Git 本地版本控制入门',
+          steps: ['在 wordbook 目录配置 git user.name / email', '练熟 git init、git status、git add、git commit、git log 五大命令'],
+          hint: {
+            start: '在 wordbook 目录打开终端先建 .gitignore 写入 .venv/ 和 __pycache__/。',
+            lines: ['首次配名字：git config --global user.name "你的英文名" 和 user.email "你的邮箱"', '初始化并提交：git init → git add . → git commit -m "init wordbook"', '改一行注释再提交第 2 次，用 git log --oneline 看历史'],
+            snippet: 'git init\ngit add .\ngit commit -m "feat: first version of wordbook"\ngit log --oneline',
+            pitfall: '避坑：一定要先写好 .gitignore 忽略 .venv/，否则会把几千个虚拟环境文件一起提交进去！'
+          },
+          checks: ['git status 显示 working tree clean（干净无遗漏）', 'git log --oneline 显示至少 2 条有意义的提交记录', '确认 .venv/ 没有被 Git 跟踪上传']
+        },
+        2: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】把「命令行雅思生词本」推上 GitHub',
+          steps: ['在 GitHub 新建仓库 ielts-wordbook-cli', '按页面提示关联远程仓库并 git push 推送代码'],
+          hint: {
+            start: '你已经注册过 GitHub 且有 Token，推送时如要求输密码，粘贴你的 ghp_... Token 即可！',
+            lines: ['git branch -M main', 'git remote add origin https://github.com/你的用户名/ielts-wordbook-cli.git', 'git push -u origin main'],
+            snippet: 'git branch -M main\ngit push -u origin main',
+            pitfall: '避坑：GitHub 推送密码框里必须贴 Token (ghp_...)，贴登录密码会被拒绝！'
+          },
+          checks: ['浏览器打开 GitHub 仓库主页，清楚看到 main.py、storage.py、test_storage.py', '确认仓库里没有出现 .venv 或垃圾临时文件', '收获人生第一个真正自己手写的 GitHub 开源项目！']
+        },
+        3: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】写第一份专业中英文 README.md',
+          steps: ['在仓库根目录新建 README.md，写清项目简介、安装步骤、运行与 pytest 命令', '提交并推送上 GitHub，在网页端检查排版美观度'],
+          hint: {
+            start: 'Markdown 里用 # 写大标题，用三个反引号 ```bash 包住终端命令。',
+            lines: ['包含 4 块：项目能干嘛（1段英文+中文）、怎么装依赖、怎么运行、怎么跑 pytest'],
+            snippet: '## Quick Start\n```bash\npython3 main.py\npytest\n```',
+            pitfall: '避坑：写完别忘 git add README.md && git commit && git push 才会出现在网页上！'
+          },
+          checks: ['GitHub 仓库首页美观清晰地展示出 README 排版', '包含至少一段自己写的简洁英文功能介绍', '陌生人照着你的命令能一步不差跑起来']
+        },
+        4: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】独立写第二个 50 行工具「日常记账本」',
+          steps: ['新建 expense_tracker.py，全程不看旧骨架自己用四步法写出记账工具', '支持：1.记一笔开销（金额+分类） 2.看总花费 3.按分类汇总，JSON 存盘'],
+          hint: {
+            start: '先用 # 写下 4 句中文流程，再一次写 1 个小函数立刻运行！',
+            lines: ['用列表存每笔开销：[{"amount": 18.5, "category": "午饭"}, ...]', '汇总分类时建一个空字典 summary = {}，累加 summary[cat] = summary.get(cat, 0) + amt'],
+            snippet: 'summary[cat] = summary.get(cat, 0) + item["amount"]',
+            pitfall: '避坑：金额有小数点（如 18.5 元），记得用 float(...) 转浮点数而不是 int(...)！'
+          },
+          checks: ['连续录入 3 笔不同分类开销，总花费与各分类小计计算精确无误', '退出重开数据不丢，输入非数字金额能友好拦截不崩溃', '完成一次干净的 git commit']
+        },
+        5: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】力扣基础 2 题（哈希表 + 双指针）',
+          steps: ['在力扣用 Python 完成「字母异位词分组」和「盛最多水的容器」', '在代码顶部注释里写清时间与空间复杂度'],
+          hint: {
+            start: '卡壳超过 20 分钟就看官方题解思路，理解后关掉题解自己重新敲一遍！',
+            lines: ['字母异位词：把字符串排序后的 "".join(sorted(s)) 当作 dict 的 key', '盛水容器：左右双指针，每次移动较短的那一边'],
+            snippet: 'key = "".join(sorted(word))',
+            pitfall: '避坑：不要死磕 2 小时打击信心，看懂思路独立默写出来也是极大进步！'
+          },
+          checks: ['两道题在力扣提交均显示通过（Accepted）', '能不看答案口述两题的核心思路和复杂度']
+        },
+        6: {
+          time: '09:00 – 10:30',
+          title: '【1.5小时】第 1 个月能力验收小测',
+          steps: ['计时 45 分钟，从新建空文件夹开始，独立完成：建 .venv → 写小脚本 → 写 2 个 pytest → git 提交'],
+          hint: {
+            start: '可以做一个极简的「密码强度检查器」或「BMI 计算器」函数（20 行就行），重点验收整套工程动作！',
+            lines: ['检验自己已经能流畅串起：写代码 → 测代码 → 管版本三件事'],
+            snippet: 'python3 -m venv .venv && source .venv/bin/activate',
+            pitfall: '避坑：忘记某条具体命令允许查自己的笔记，只要流程完全顺畅就过关！'
+          },
+          checks: ['45 分钟内独立走完建环境、编码、2 passed 单测和 git commit 全流程', '对比 1 个月前，已经彻底跨过「不知道代码从哪开始写」的新手坎！']
+        },
+        7: {
+          time: '休息日',
+          title: '周日休整 + 备好大模型 API Key',
+          steps: ['注册一个兼容 OpenAI 格式的大模型 API（如 DeepSeek/Qwen 等先充 10 元够用很久），准备下月写第一个真实 AI 程序'],
+          checks: ['拿到 API Key 妥善存在苹果备忘录（绝不写进代码传 GitHub）']
+        }
       },
       w5_6: {
-        1: { time: '09:00 – 11:00', title: '【2小时】HTTP 请求 + .env 安全读取 API Key', steps: ['用 python-dotenv 读本地 .env，收到大模型第一句回复'], check: '.env 已进 .gitignore 绝不上传。' },
-        2: { time: '09:00 – 11:15', title: '【2.2小时】开发「雅思作文逐句批改脚本」', steps: ['读入 essay.txt 调大模型挑语法与中式表达，自动存 Markdown 报告'], check: '真正用它批改自己写的雅思作文。' },
-        3: { time: '09:00 – 11:15', title: '【2.2小时】Pydantic 结构化 JSON 强校验与重试', steps: ['约束返回 JSON Schema，解析失败自动重试一次'], check: '拿到干净可控 Python 对象。' },
-        4: { time: '09:00 – 11:00', title: '【2小时】asyncio 异步并发实战（对应 OS 协程）', steps: ['并发批改 3 段文字对比串行耗时'], check: '并发显著提速。' },
-        5: { time: '09:00 – 11:00', title: '【2小时】logging 日志与 Token 成本统计', steps: ['统计单次调用耗时与输入/输出 Token'], check: '养成工程可观测意识。' },
-        6: { time: '09:00 – 11:00', title: '【2小时】1 道力扣中等题 + 推送项目上 GitHub', steps: ['滑动窗口/BFS 题 + 检查无秘钥泄露后推送'], check: '仓库安全规范。' },
-        7: { time: '休息日', title: '周日休整 + 泛读 1 篇英文官方 API 文档', steps: ['养成看一手英文文档习惯'], check: '保持节奏。' }
+        1: { time: '09:00 – 11:00', title: '【2小时】HTTP 请求 + .env 安全读取 API Key', steps: ['装 openai 与 python-dotenv，把 Key 写进本地 .env（并先加入 .gitignore）', '发第一个对话请求，让终端打印大模型回复'], hint: { start: '新建项目 ai-essay-coach，建好 .venv 后 pip install openai python-dotenv。', lines: ['用 load_dotenv() 加载 .env，os.getenv("LLM_API_KEY") 读秘钥', '调用 client.chat.completions.create(...) 打印回复'], snippet: 'from dotenv import load_dotenv\nload_dotenv()\napi_key = os.getenv("LLM_API_KEY")', pitfall: '避坑：先写 .gitignore 忽略 .env 再创建 .env，严防误传 GitHub！' }, checks: ['终端成功打印大模型返回的第一句文字', 'git status 确认 .env 已被忽略不会提交'] },
+        2: { time: '09:00 – 11:15', title: '【2.2小时】开发「雅思作文逐句批改脚本」', steps: ['读入本地 essay.txt，写 System Prompt 要求只挑语法与中式表达', '将批改结果自动存为 Markdown 修改报告'], hint: { start: 'System Prompt 写明角色、禁止代写全文、要求逐句列出原句与修改建议。', lines: ['读取 essay.txt → 调 API → 写入 review.md'], snippet: 'messages=[{"role": "system", "content": prompt}, {"role": "user", "content": essay}]', pitfall: '避坑：直接拿自己写完的一小段雅思练习当 essay.txt 实测！' }, checks: ['运行脚本 10 秒内生成清晰 Markdown 修改建议', '输出能精准挑出中式英语和语法毛病'] },
+        3: { time: '09:00 – 11:15', title: '【2.2小时】Pydantic 结构化 JSON 强校验与重试', steps: ['定义 Pydantic BaseModel（含 score、grammar_errors、chinglish_fixes）', '解析返回 JSON，若格式异常自动重试 1 次'], hint: { start: 'pip install pydantic，开启 response_format={"type": "json_object"}。', lines: ['用 EssayReview.model_validate_json(content) 强校验字段'], snippet: 'class EssayReview(BaseModel):\n    score: float\n    issues: list[str]', pitfall: '避坑：大模型偶尔在 JSON 外套 ```json 代码块，记得用官方 JSON Mode 或清洗首尾！' }, checks: ['能直接用 review.score / review.issues 访问强类型字段', '故意构造一段坏 JSON 验证自动重试兜底生效'] },
+        4: { time: '09:00 – 11:00', title: '【2小时】asyncio 异步并发实战（对应 OS 协程）', steps: ['用 AsyncOpenAI + asyncio.gather 并发批改 3 段文字', '打印同步串行和异步并发的实际耗时对比'], hint: { start: 'def 改 async def，调用前加 await，入口用 asyncio.run(main())。', lines: ['results = await asyncio.gather(task1, task2, task3)'], snippet: 'results = await asyncio.gather(*tasks)', pitfall: '避坑：异步函数内别用阻塞式 time.sleep，要改用 await asyncio.sleep！' }, checks: ['3 段并发耗时接近单段耗时，比串行快 2 倍以上', '能结合 408 OS 解释 IO 密集型为何适合协程'] },
+        5: { time: '09:00 – 11:00', title: '【2小时】logging 日志与 Token 成本统计', steps: ['用标准库 logging 替代零散 print，记录耗时与 response.usage Token 消耗'], hint: { start: '从 resp.usage 读取 prompt_tokens 和 completion_tokens。', lines: ['按单价估算本次花了几分钱并写入 app.log'], snippet: 'logging.info("in=%d out=%d", usage.prompt_tokens, usage.completion_tokens)', pitfall: '避坑：日志里绝不打印 API Key！' }, checks: ['每次调用精确记录耗时和 Token 成本', '日志文件格式清晰可读'] },
+        6: { time: '09:00 – 11:00', title: '【2小时】1 道力扣中等题 + 推送项目上 GitHub', steps: ['完成 1 道滑动窗口/BFS 力扣题', '整理 ai-essay-coach 推送上 GitHub 并附 .env.example'], hint: { start: '提交 .env.example（只写占位符）方便别人运行，推送前 git status 确认无 .env！', lines: ['git status && git push'], snippet: 'LLM_API_KEY=your_key_here', pitfall: '避坑：如误传真实 Key 需立刻去官网作废重生成。' }, checks: ['力扣 Accepted', 'GitHub 仓库零秘钥泄露、文档清晰'] },
+        7: { time: '休息日', title: '周日休整 + 泛读 1 篇英文官方 API 文档', steps: ['养成看一手英文技术文档习惯'], checks: ['轻松充电'] }
       },
       w7_8: {
-        1: { time: '09:00 – 11:30', title: '【2.5小时】FastAPI 起步与 Swagger /docs 测试', steps: ['将批改脚本升级为标准 POST/GET Web 接口'], check: '进化为标准后端 API 服务。' },
-        2: { time: '09:00 – 11:30', title: '【2.5小时】SQLite 数据库建表与历史查询', steps: ['持久化提交历史与批改 JSON，支持 GET /reviews'], check: '重启服务数据不丢。' },
-        3: { time: '09:00 – 11:30', title: '【2.5小时】SSE 流式输出（打字机效果原理）', steps: ['实现 POST /chat/stream 流式接口'], check: 'curl -N 看到实时流式吐字。' },
-        4: { time: '09:00 – 11:30', title: '【2.5小时】Dockerfile 容器化一键打包', steps: ['写 Dockerfile 与 docker-compose.yml 跑通容器'], check: '一键构建运行成功。' },
-        5: { time: '09:00 – 11:15', title: '【2.2小时】后端 TestClient 自动化接口测试', steps: ['覆盖正常提交、空输入 422 拦截与边界测试'], check: '全部绿灯通过。' },
-        6: { time: '09:00 – 11:15', title: '【2.2小时】1 道力扣题 + 联调单页前端演示', steps: ['动态规划/图题 + 简单 HTML 联调流式接口录屏'], check: '第一个全链路 AI 后端代表作完工！' },
-        7: { time: '休息日', title: '周日休整 + 更新中英文简历与 GitHub', steps: ['将刚完成的项目写进简历'], check: '充好电。' }
+        1: { time: '09:00 – 11:30', title: '【2.5小时】FastAPI 起步与 Swagger /docs 测试', steps: ['pip install fastapi uvicorn，把批改逻辑包装成 POST /reviews 与 GET /health 接口'], hint: { start: '终端跑 uvicorn main:app --reload 启动热重载服务，访问 http://127.0.0.1:8000/docs。', lines: ['直接用 Pydantic 模型当参数，FastAPI 自动做校验并生成交互文档'], snippet: '@app.post("/reviews")\nasync def create_review(req: EssayRequest): ...', pitfall: '避坑：端口被占可加 --port 8001。' }, checks: ['在 /docs 提交英文返回 200 结构化 JSON', '提交空文本自动返回 422 校验错误'] },
+        2: { time: '09:00 – 11:30', title: '【2.5小时】SQLite 数据库建表与历史查询', steps: ['建 reviews 表存原文、批改 JSON 与时间，实现 GET /reviews 查历史'], hint: { start: 'Python 自带 sqlite3 库无需额外装数据库软件！', lines: ['用 (?, ?) 参数化插入防 SQL 注入，别忘 conn.commit()'], snippet: 'cur.execute("INSERT INTO reviews (essay, result) VALUES (?, ?)", (essay, data))', pitfall: '避坑：漏写 conn.commit() 会导致重启后数据全部消失！' }, checks: ['重启 uvicorn 后 GET /reviews 仍能查出历史记录', '能讲清 SQL 占位符如何防注入'] },
+        3: { time: '09:00 – 11:30', title: '【2.5小时】SSE 流式输出（打字机效果原理）', steps: ['实现 POST /chat/stream，使用 StreamingResponse(media_type="text/event-stream")'], hint: { start: '调用大模型开 stream=True，配合 yield f"data: {delta}\\n\\n" 实时吐字。', lines: ['终端用 curl -N 测试观察逐字吐出'], snippet: 'return StreamingResponse(gen(), media_type="text/event-stream")', pitfall: '避坑：SSE 每条消息结尾必须是两个换行 \\n\\n！' }, checks: ['curl -N 看到字一个个实时流式返回', '能结合 408 计网讲清 SSE 与普通 HTTP 短连接区别'] },
+        4: { time: '09:00 – 11:30', title: '【2.5小时】Dockerfile 容器化一键打包', steps: ['写 Dockerfile 与 docker-compose.yml 打包 FastAPI 应用并挂载 SQLite 数据卷'], hint: { start: '基于 python:3.11-slim，先 COPY requirements.txt 再 COPY 代码利用构建缓存。', lines: ['容器内 uvicorn 必须绑 --host 0.0.0.0'], snippet: 'CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]', pitfall: '避坑：绑 127.0.0.1 宿主机浏览器会访问不到容器内端口！' }, checks: ['docker build 运行成功且宿主机正常打开 /docs', '重启容器后数据库记录仍在'] },
+        5: { time: '09:00 – 11:15', title: '【2.2小时】后端 TestClient 自动化接口测试', steps: ['用 FastAPI TestClient + pytest 写 5 个接口测试（Mock 大模型避免跑测试花钱）'], hint: { start: '用 monkeypatch 替换真实 API 调用，0.5 秒跑完且零费用。', lines: ['测 /health==200、空作文==422、正常入库与历史查询'], snippet: 'client = TestClient(app)\nassert client.get("/health").status_code == 200', pitfall: '避坑：测试用临时数据库，不要污染正式库！' }, checks: ['pytest 5 passed 全绿通过且 0 API 费用'] },
+        6: { time: '09:00 – 11:15', title: '【2.2小时】1 道力扣题 + 联调单页前端演示', steps: ['做 1 道 DP/图题；做一个极简 HTML 页面联调你的 FastAPI 流式接口并录 1 分钟演示'], hint: { start: '后端记得加 CORSMiddleware 允许浏览器跨域访问！', lines: ['在网页输入作文 → 实时流式出批改 → 刷新历史可见'], snippet: 'app.add_middleware(CORSMiddleware, allow_origins=["*"])', pitfall: '避坑：浏览器控制台报 CORS error 就是没开跨域中间件。' }, checks: ['完整走通前后端联调并录好 1 分钟演示视频', '拥有人生第一个全链路 AI 后端代表作！'] },
+        7: { time: '休息日', title: '周日休整 + 更新中英文简历与 GitHub', steps: ['把刚完成的全链路项目写进简历'], checks: ['充好电迎战第 3 个月'] }
       },
       w9_12: {
-        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Transformer 直觉 + RAG 文档切分', steps: ['看 Karpathy 英文公开课，对长 PDF 切分存入向量库'], check: '检索出最相关的前 3 段原文。' },
-        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】BM25 + 向量混合检索与 Rerank', steps: ['合并关键词检索与重排，回答附带原文页码引用'], check: '精确条款命中率明显提高。' },
-        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】搭建 AI 量化评测集（Evaluation）', steps: ['20 题测试集对比纯向量 vs 混合检索命中率与耗时'], check: '拿出实打实量化对比报表。' },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + 408 高频工程面经', steps: ['结合项目复习网络、并发、数据库索引'], check: '能把底层原理讲透。' },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】春招投递实战与简历迭代', steps: ['投递 AI 应用开发、Python 后端与外企初级岗'], check: '用市场反馈查漏补缺。' },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】RAG 收尾与英文 README 完善', steps: ['架构图与评测表推送上 GitHub'], check: '一键可复现。' },
-        7: { time: '休息日', title: '周日完全休息与复盘', steps: ['保持长期巡航不透支'], check: '状态稳健。' }
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Transformer 直觉 + RAG 文档切分', steps: ['看 Karpathy 英文公开课，对长 PDF（如 HR 员工手册）做重叠切分并入向量库'], hint: { start: '每个切块保留 metadata: {"page": 页码, "source": 文件名} 方便后续溯源引用。', lines: ['chunk_size 设 400~600 字符、overlap 80 字符，打印前 5 块肉眼检查'], snippet: 'chunks.append({"text": chunk, "page": page_num})', pitfall: '避坑：不要瞎调参，先亲眼看看切出来的段落是不是把一句话截断了！' }, checks: ['提问冷门条款时精准召回前 3 段原文', '能用大白话讲清大模型幻觉原因'] },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】BM25 + 向量混合检索与 Rerank', steps: ['合并关键词检索（rank_bm25）与向量检索（RRF 融合），回答附原文页码引用'], hint: { start: '中文 BM25 记得先用 jieba 分词，纯向量对编号/专有名词弱，BM25 正好补齐！', lines: ['分别取 Top10 → RRF 融合 → Rerank 取 Top3 喂给大模型'], snippet: 'rrf_score += 1.0 / (60 + rank)', pitfall: '避坑：文档里没写的知识，Prompt 要明确要求拒答「未提及」而非瞎编！' }, checks: ['精确编号/条款查询明显优于纯向量', '每条回答标清页码，无依据时诚实拒答'] },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】搭建 20 题 AI 量化评测集（Evaluation）', steps: ['手写 20 道覆盖事实/跨段/拒答测试题，脚本对比纯向量 vs 混合检索命中率与延迟'], hint: { start: '这是区分玩具 Demo 和工业级 AI 工程师的核心分水岭！', lines: ['统计 Hit@3 检索命中率与 LLM-as-a-Judge 忠实度得分'], snippet: 'hit_rate = hits / len(eval_set)', pitfall: '避坑：务必放 3~4 道文档里压根没写的问题，专测防幻觉能力！' }, checks: ['产出真实量化对比表（如 Hit@3 从 65% 提至 90%）', '把数据表格放进 GitHub README 与简历'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + 408 高频工程面经', steps: ['结合项目复习 TCP/HTTP、进程线程协程、数据库索引与缓存'], checks: ['能结合项目流利讲清 5 个高频底层原理'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】春招投递实战与简历迭代', steps: ['投递 AI 应用开发、Python 后端与外企/出海初级岗'], checks: ['简历定稿并建立投递与面经复盘表'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】RAG 收尾与英文 README 完善', steps: ['补齐架构图、评测表与一键运行说明推上 GitHub'], checks: ['陌生人照文档一键可复现'] },
+        7: { time: '休息日', title: '周日完全休息与复盘', steps: ['保持长期巡航不透支'], checks: ['状态稳健'] }
       },
       w13_16: {
-        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】纯 Python 手写 ReAct Agent 循环', steps: ['不用重型框架，原生手写 while loop + Tool Calling'], check: '彻底看透一切 Agent 框架底层。' },
-        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Agent 上下文裁剪与长期记忆', steps: ['滑动窗口压缩旧对话 + 关键偏好入库控 Token 成本'], check: '长任务记忆稳健。' },
-        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】MCP (Model Context Protocol) 实战', steps: ['编写标准 MCP Server 安全暴露数据库与文件工具'], check: '工具权限可控。' },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】LangGraph 状态机与人工审批节点', steps: ['高风险操作前设计 Human-in-the-Loop 审批与断点恢复'], check: '流程安全可控。' },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + AI Coding 审查协作', steps: ['借 AI 提速写测试与重构，严格自己 Review 每一行'], check: '驾驭工具而非依赖工具。' },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】春招模拟面试与系统架构画图', steps: ['讲清限流重试、大模型超时与 Agent 容错设计'], check: '逻辑严密。' },
-        7: { time: '休息日', title: '周日完全休息', steps: ['蓄力进入王牌复合项目'], check: '放松身心。' }
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】纯 Python 手写 ReAct Agent 核心循环', steps: ['不引黑盒框架，用原生 while step < 6 + Tool Calling 让模型自主查库/算数据'], hint: { start: '把 2~3 个普通 Python 函数写成 tools schema 传给大模型，循环执行 tool_calls 拼回 messages！', lines: ['打印每步 Thought → Action → Observation 日志'], snippet: 'if msg.tool_calls:\n    res = run_tool(call.name, call.arguments)\n    messages.append({"role": "tool", "tool_call_id": call.id, "content": res})', pitfall: '避坑：一定要加 max_steps 上限防死循环烧光 API 余额！' }, checks: ['复合两步问题时 Agent 能自动连续调 2 个工具给出正解', '彻底看透市面上所有 Agent 框架底层循环'] },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Agent 上下文裁剪与长期记忆', steps: ['滑动窗口总结旧对话控 Token，把关键偏好持久化进 SQLite'], checks: ['20 轮长对话 Token 成本可控且不遗忘第 1 轮关键约束'] },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】MCP (Model Context Protocol) 实战', steps: ['按官方 Python MCP SDK 写标准 MCP Server 安全暴露只读查询工具'], checks: ['成功接入客户端调用自定义 MCP 工具且对写/删严格拦截'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】LangGraph 状态机与人工审批节点', steps: ['高风险操作前设计 Human-in-the-Loop 暂停等待人工确认并支持断点恢复'], checks: ['人类未确认前高风险动作绝不执行'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + AI Coding 审查协作', steps: ['借 AI 提速写测试与重构，严格自己 Review 每一行变更'], checks: ['能指出 AI 生成代码的 2 处边界隐患并修复'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】春招模拟面试与系统架构画图', steps: ['画图讲清并发限流、超时重试与 Agent 容错策略'], checks: ['逻辑严密、能接住追问'] },
+        7: { time: '休息日', title: '周日完全休息', steps: ['蓄力进入王牌复合项目'], checks: ['放松身心'] }
       },
       w17_24: {
-        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】王牌项目：HR+AI 智能招聘与合规 Agent', steps: ['简历提取 + JD 混合检索 + 面试追问 + 人工复核闭环'], check: '将人资专业转化为独家业务壁垒。' },
-        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】防偏见规则校验与原文证据溯源', steps: ['屏蔽年龄/性别等违规偏见，评分回溯简历原文'], check: '极度契合企业合规与海外审美。' },
-        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】30 条自动化评测与成本优化', steps: ['统计任务成功率、工具误调率与单次 Token 成本'], check: '输出专业评测表写入简历。' },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】全英文 README、架构图与部署', steps: ['英文文档 + 架构图 + 2 分钟英文讲解录屏'], check: '海外与外企求职王牌名片。' },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】英文技术项目口述（STAR 法则）', steps: ['脱稿 3 分钟用英文讲清最大 Bug 排查过程'], check: '中英文表达同样从容。' },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】毕业手续收尾 + Offer 跟进 + 力扣', steps: ['2027 夏天稳稳毕业入职，开启攒钱与出海倒计时'], check: '准备就绪。' },
-        7: { time: '休息日', title: '周日休整与半年总结', steps: ['回顾半年走来的所有仓库与里程'], check: '踏实向前。' }
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】王牌项目：HR+AI 智能招聘与合规 Agent', steps: ['简历提取 + JD 混合检索 + 面试追问 + 人工复核闭环'], checks: ['完成核心架构与 MVP 端到端跑通', '将本科人资背景转化为独家业务壁垒'] },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】防偏见规则校验与原文证据溯源', steps: ['屏蔽年龄/性别等违规偏见字段，每项评分绑定简历原文'], checks: ['输出高可解释评估报告，契合企业合规与海外审美'] },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】30 条自动化评测与成本优化', steps: ['统计任务成功率、工具误调率与单次 Token 成本'], checks: ['产出专业评测对比表写入简历与 README'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】全英文 README、架构图与部署', steps: ['英文文档 + Mermaid 架构图 + 2 分钟英文讲解录屏'], checks: ['成为申海外与投外企/出海岗的王牌名片'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】英文技术项目口述（STAR 法则）', steps: ['脱稿 3 分钟用英文讲清核心 Bug 排查与权衡'], checks: ['中英文面试表达同样自信顺畅'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】毕业收尾 + Offer 跟进 + 力扣保持', steps: ['稳稳拿到 2027 毕业证并入职开启攒钱与出海倒计时'], checks: ['准备就绪，踏实出海！'] },
+        7: { time: '休息日', title: '周日休整与半年总结', steps: ['回顾半年走来的全部仓库与里程'], checks: ['稳扎稳打'] }
       }
     };
 
     // ================= 3. 雅思（4级从易到难 -> 慢慢稳定） =================
     const IELTS_BY_TIER = {
       L1: {
-        1: { time: '20:00 – 20:35', title: '【35分钟】听力极简精听：半个 Part 1（前5题）', steps: ['选《剑雅12》Part 1 前 5 题盲听做题', '逐句复述 2~3 遍 → 红笔圈生词连读 → 跟读 1 遍'], check: '量少吃透不头大，明天还愿意打开。' },
-        2: { time: '20:00 – 20:35', title: '【35分钟】阅读无压精读：不计时读半篇（2~3段）', steps: ['慢慢读懂大意并做对应 4~5 题', '记下 5 组「题干词 ↔ 原文同义替换」'], check: '不赶速度，先建立精准阅读语感。' },
-        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰 + 写作仿写 3 句', steps: ['选 1 个简单 Part 1 话题录音讲满 45~60 秒', '抄写 3 个好句子并套用结构自己改写 3 句'], check: '突破“张嘴录音不尴尬”第一关。' },
-        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ 150词短读', steps: ['精听周一剩下的 5 题并跟读 1 遍', '读一段 150 词短新闻或英文技术简介'], check: '每天轻松保持英文接触不断线。' },
-        5: { time: '20:00 – 20:35', title: '【35分钟】阅读读完剩下半篇 + 口语再录 60 秒', steps: ['补记 5 组同义替换，再录 1 个日常话题回听一遍'], check: '两周攒下第一批 30+ 组同义替换。' },
-        6: { time: '20:00 – 20:40', title: '【40分钟】写作启蒙：列 3 行提纲 + 写 5 句小段', steps: ['还不写整篇！只列立场 + 2 个理由', '把 1 个理由扩写成 4~5 句英文，用 AI 挑语法毛病'], check: '这 5 句话没有单复数和时态硬伤即大成功。' },
-        7: { time: '20:00 – 20:20', title: '【20分钟】轻松看 15 分钟喜欢的英文短视频', steps: ['带英文字幕看科技或生活频道，顺眼过本周生词'], check: '让英语和轻松感绑定在一起。' }
+        1: { time: '20:00 – 20:35', title: '【35分钟】听力极简精听：半个 Part 1（前5题）', steps: ['选《剑雅12》Part 1 前 5 题盲听做题', '逐句复述 2~3 遍 → 红笔圈生词连读 → 跟读 1 遍'], checks: ['对答案标出 5 题里哪些没听出是因为连读、哪些是因为生词', '合上原文重放这 5 题音频，90% 以上单词都能瞬间反应过来'] },
+        2: { time: '20:00 – 20:35', title: '【35分钟】阅读无压精读：不计时读半篇（2~3段）', steps: ['慢慢读懂大意并做对应 4~5 题', '记下 5 组「题干词 ↔ 原文同义替换」'], checks: ['笔记本里整齐记下了今天新发现的 5 组同义替换词对', '这 2~3 段里的每一道错题都能说出定位句在哪一行'] },
+        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰 + 写作仿写 3 句', steps: ['选 1 个简单 Part 1 话题录音讲满 45~60 秒', '抄写 3 个好句子并套用结构自己改写 3 句'], checks: ['手机里留下了 1 条满 45 秒以上、不念逐字稿的真实英文录音', '改写的 3 个句子没有明显单复数和时态错误'] },
+        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ 150词短读', steps: ['精听周一剩下的 5 题并跟读 1 遍', '读一段 150 词短新闻或英文技术简介'], checks: ['整个 Part 1 全部 10 题精听完毕，重听一遍不再像一团糊涂音', '从短读材料里摘下 3~5 个实用词'] },
+        5: { time: '20:00 – 20:35', title: '【35分钟】阅读读完剩下半篇 + 口语再录 60 秒', steps: ['补记 5 组同义替换，再录 1 个日常话题回听一遍'], checks: ['补齐本篇阅读全部同义替换，且能顺口读出昨天记的词', '回听录音揪出 1 个最卡顿的地方重新流利录了第 2 遍'] },
+        6: { time: '20:00 – 20:40', title: '【40分钟】写作启蒙：列 3 行提纲 + 写 5 句小段', steps: ['还不写整篇！只列立场 + 2 个理由', '把 1 个理由扩写成 4~5 句英文，发给 AI 挑语法毛病'], checks: ['发给 AI 检查后，亲手把挑出的低级语法/中式表达全部改写一遍', '确认这 5 句话没有主谓不一致或漏掉冠词/复数'] },
+        7: { time: '20:00 – 20:20', title: '【20分钟】轻松看 15 分钟喜欢的英文短视频', steps: ['带英文字幕看科技或生活频道，顺眼过本周生词'], checks: ['轻松看完 15 分钟，不产生抵触情绪'] }
       },
       L2: {
         1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1/2（10题）', steps: ['10 题盲听 → 逐句复述最多 4 遍 → 红笔标连读 → 脱稿跟读 2 遍'], check: '闭眼再听能反应出绝大部分词。' },
@@ -1715,6 +2196,35 @@
           bodyHtml = `<ul class="step-list">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>`;
         }
 
+        let hintHtml = '';
+        if (t.hint) {
+          const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          hintHtml = `
+            <details class="hint-drawer">
+              <summary>
+                <span>💡 新手友好提示：不知道怎么下手？点我看思路与语法小抄</span>
+                <span class="hint-chevron">▶</span>
+              </summary>
+              <div class="hint-body">
+                ${t.hint.start ? `<div><div class="hint-block-title">从哪里开始</div><div>${esc(t.hint.start)}</div></div>` : ''}
+                ${t.hint.lines ? `<div><div class="hint-block-title">分步写法思路</div><ol class="hint-lines">${t.hint.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>` : ''}
+                ${t.hint.snippet ? `<div><div class="hint-block-title">关键语法小抄（看懂后自己手敲）</div><div class="hint-code">${esc(t.hint.snippet)}</div></div>` : ''}
+                ${t.hint.pitfall ? `<div><div class="hint-block-title">常见避坑</div><div>${esc(t.hint.pitfall)}</div></div>` : ''}
+              </div>
+            </details>
+          `;
+        }
+
+        const checkItems = Array.isArray(t.checks) ? t.checks : (t.check ? [t.check] : []);
+        const checkHtml = `
+          <div class="check-footer">
+            <div class="check-footer-head">详细验收标准（逐条对照，达标即可打钩）</div>
+            <ul class="check-list">
+              ${checkItems.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+
         return `
           <article class="card task-card ${checked ? 'done' : ''}">
             <div class="task-accent ${t.cls}"></div>
@@ -1732,10 +2242,8 @@
                 </div>
               </div>
               ${bodyHtml}
-              <div class="check-footer">
-                <strong>验收</strong>
-                <span>${t.check}</span>
-              </div>
+              ${hintHtml}
+              ${checkHtml}
             </div>
           </article>
         `;
