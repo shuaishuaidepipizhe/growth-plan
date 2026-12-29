@@ -1,9 +1,11 @@
-const CACHE_NAME = 'growth-plan-pwa-v10';
+const CACHE_NAME = 'growth-plan-pwa-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(ASSETS.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})))
+    ).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -23,7 +25,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
         if (event.request.method === 'GET' && res.ok) {
           const clone = res.clone();
