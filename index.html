@@ -512,6 +512,84 @@
       flex-wrap: wrap;
     }
 
+    /* Interactive Vocab Flashcard Modal */
+    .vocab-modal-box { max-width: 680px; max-height: 90vh; }
+    .vocab-controls { display: flex; flex-direction: column; gap: 8px; }
+    .vocab-search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .vocab-search-input {
+      flex: 1;
+      min-width: 180px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .vocab-search-input:focus { border-color: var(--primary); background: var(--surface); }
+    .vocab-cats {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .vocab-cat-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .vocab-cat-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 54vh;
+      padding-right: 2px;
+    }
+    .vocab-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+    .vocab-item.mastered { opacity: 0.58; filter: grayscale(1); }
+    .vocab-main { flex: 1; min-width: 0; cursor: pointer; }
+    .vocab-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .vocab-term { font-size: 13.5px; font-weight: 700; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .vocab-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .vocab-zh { font-size: 12.5px; color: var(--text-2); margin-top: 3px; font-weight: 500; }
+    .vocab-ex { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .vocab-masked {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--primary);
+      background: var(--code-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
     .hint-drawer {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -765,10 +843,10 @@
       .exercise-row { padding: 10px 10px; }
       .ex-name { font-size: 13.5px; }
       /* 16px prevents iOS Safari automatic zoom on input/select focus */
-      .log-input, .ielts-textarea, .field input, .field select {
+      .log-input, .ielts-textarea, .vocab-search-input, .field input, .field select {
         font-size: 16px !important;
       }
-      .log-input, .field input, .field select {
+      .log-input, .vocab-search-input, .field input, .field select {
         height: 42px;
       }
       .modal-mask { align-items: flex-end; padding: 0; }
@@ -795,7 +873,7 @@
         <div class="brand-row">
           <h1>2027 成长看板</h1>
           <span id="phaseChip" class="phase-chip">L1 · 第 1 周</span>
-          <span class="phase-chip" style="opacity:0.7;">v11</span>
+          <span class="phase-chip" style="opacity:0.7;">v12</span>
         </div>
         <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 日新海外就业实战版</div>
       </div>
@@ -992,6 +1070,17 @@
         </ul>
       </div>
       <div class="guide-card">
+        <h3>📖 GitHub &amp; 海外职场核心大词库（160 词内置）</h3>
+        <ul>
+          <li><strong>怎么背最有效</strong>：你已有考研 4000+ 阅读底子，<strong>别从 abandon 死背词典</strong>！每天花 10~15 分钟刷 15–20 个实战词/短语就够了。</li>
+          <li><strong>专攻两大盲区</strong>：① GitHub README / Issue / PR / 报错 / AI 工程词；② 新加坡/日本英文团队开会、沟通与面试高频短语。</li>
+          <li><strong>通用口语搭配</strong>：若想补日常聊天词，在「墨墨/不背单词」选 <strong>Oxford 3000</strong> 或 <strong>雅思核心词</strong> 即可。</li>
+        </ul>
+        <div style="margin-top:10px;">
+          <button type="button" id="openVocabFromGuideBtn" class="btn primary">打开 160 词闪卡词库（支持搜索 &amp; 自测）</button>
+        </div>
+      </div>
+      <div class="guide-card">
         <h3>桌面起步代码文件位置</h3>
         <ul>
           <li>路径：<code>桌面/2027成长与出海计划/python_start/</code></li>
@@ -1069,6 +1158,29 @@
         <button id="importBtn" class="btn">导入 JSON</button>
         <input id="importFile" type="file" accept=".json" class="hidden" />
       </div>
+    </div>
+  </div>
+
+  <!-- 词库闪卡弹窗（160 个 GitHub & 海外职场核心词，支持搜索、自测与云同步） -->
+  <div id="vocabModal" class="modal-mask hidden">
+    <div class="modal-box vocab-modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3>GitHub &amp; 海外职场核心词库</h3>
+          <span id="vocabProgressBadge" class="phase-chip">已掌握 0 / 160</span>
+        </div>
+        <button id="closeVocabModal" class="btn sm">关闭</button>
+      </div>
+      <div class="vocab-controls">
+        <div class="vocab-search-row">
+          <input id="vocabSearchInput" class="vocab-search-input" type="search" placeholder="搜英文、缩写或中文（如 LGTM / 复现 / 权衡 / 延迟）..." />
+          <button type="button" id="vocabMaskBtn" class="btn sm">👁 遮住中文自测</button>
+          <button type="button" id="vocabUnmasteredBtn" class="btn sm">只看未掌握</button>
+        </div>
+        <div id="vocabCatsBar" class="vocab-cats"></div>
+      </div>
+      <div id="vocabListBox" class="vocab-list"></div>
     </div>
   </div>
 
@@ -2074,6 +2186,7 @@
       dailyChecks: {},
       workoutLogs: {},
       ieltsNotes: {},
+      vocabDone: {},
       customIeltsUrl: '',
       milestonesDone: {}
     };
@@ -2082,6 +2195,7 @@
     if (!TECH_BY_PHASE[state.phase]) state.phase = 'w1';
     if (!state.workoutLogs) state.workoutLogs = {};
     if (!state.ieltsNotes) state.ieltsNotes = {};
+    if (!state.vocabDone) state.vocabDone = {};
     if (typeof state.customIeltsUrl !== 'string') state.customIeltsUrl = '';
     if (state.autoWeek) {
       state.phase = computeAutoPhase(state.startDate).phase;
@@ -2216,6 +2330,7 @@
       base.dailyChecks = Object.assign({}, remoteNewer ? localObj.dailyChecks : remoteObj.dailyChecks, remoteNewer ? remoteObj.dailyChecks : localObj.dailyChecks);
       base.workoutLogs = Object.assign({}, remoteNewer ? localObj.workoutLogs : remoteObj.workoutLogs, remoteNewer ? remoteObj.workoutLogs : localObj.workoutLogs);
       base.ieltsNotes = Object.assign({}, remoteNewer ? localObj.ieltsNotes : remoteObj.ieltsNotes, remoteNewer ? remoteObj.ieltsNotes : localObj.ieltsNotes);
+      base.vocabDone = Object.assign({}, remoteNewer ? localObj.vocabDone : remoteObj.vocabDone, remoteNewer ? remoteObj.vocabDone : localObj.vocabDone);
       base.milestonesDone = Object.assign({}, remoteNewer ? localObj.milestonesDone : remoteObj.milestonesDone, remoteNewer ? remoteObj.milestonesDone : localObj.milestonesDone);
       if (!TECH_BY_PHASE[base.phase]) base.phase = 'w1';
       normalizeWeeklyData(base);
@@ -2367,6 +2482,7 @@
       renderTodayView();
       renderWeekTable();
       renderMilestones();
+      if (typeof vocabModal !== 'undefined' && vocabModal && !vocabModal.classList.contains('hidden')) renderVocabModal();
     }
 
     function saveAndRender() {
@@ -2581,7 +2697,8 @@
                 <span id="ieltsTimerReadout" class="timer-readout">计时器就绪</span>
               </div>
               <div class="quick-links">
-                <a class="q-chip accent" href="https://ielts.org/take-ielts/preparation/free-resources/sample-test-questions" target="_blank" rel="noopener noreferrer">官方G类样题 ↗</a>
+                <button type="button" class="q-chip accent" id="openVocabBenchBtn">📖 核心词库(160词)</button>
+                <a class="q-chip" href="https://ielts.org/take-ielts/preparation/free-resources/sample-test-questions" target="_blank" rel="noopener noreferrer">官方G类样题 ↗</a>
                 <a class="q-chip" href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests/familiarisation-test" target="_blank" rel="noopener noreferrer">官方机考模拟 ↗</a>
                 <a class="q-chip" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener noreferrer">BBC 精听 ↗</a>
                 <a class="q-chip" href="https://dictionary.cambridge.org/zhs/" target="_blank" rel="noopener noreferrer">剑桥词典 ↗</a>
@@ -2687,6 +2804,8 @@
       const stopBtn = document.getElementById('stopIeltsTimerBtn');
       if (stopBtn) stopBtn.addEventListener('click', () => stopIeltsTimer(true));
       updateIeltsTimerUI();
+      const openVocabBenchBtn = document.getElementById('openVocabBenchBtn');
+      if (openVocabBenchBtn) openVocabBenchBtn.addEventListener('click', openVocabModal);
 
       const copyPromptBtn = document.getElementById('copyIeltsPromptBtn');
       if (copyPromptBtn) {
@@ -2933,6 +3052,267 @@
       document.getElementById('gistIdInput').value = '';
       document.getElementById('cloudModalStatus').textContent = '已断开云同步。';
       syncAll(false);
+    });
+
+    // ================= 4. GitHub & 海外职场核心大词库（160 词实战版） =================
+    const VOCAB_CATS = ['全部', 'GitHub/README', 'Issue与缩写', '报错调试', '后端部署', 'AI与Agent', '职场交流短语', '面试沟通句型', '简历强动词'];
+    const VOCAB_DATA = [
+      // 1. GitHub/README (20)
+      ['prerequisites','GitHub/README','前置条件、先装环境','Check the prerequisites before installing.'],
+      ['dependencies','GitHub/README','依赖包、第三方库','Install all Python dependencies from requirements.txt.'],
+      ['quickstart','GitHub/README','快速上手指南','Follow the quickstart to run your first demo in 2 minutes.'],
+      ['configuration (config)','GitHub/README','配置文件、参数设置','Update your API key in the configuration file.'],
+      ['environment variables','GitHub/README','环境变量（存秘钥用）','Store secrets in environment variables instead of code.'],
+      ['deprecated','GitHub/README','已弃用（旧接口，别再用）','This endpoint is deprecated and will be removed in v3.'],
+      ['breaking change','GitHub/README','破坏性更新（升版可能报错）','v2.0 introduces a breaking change to the config format.'],
+      ['backward compatible','GitHub/README','向下兼容（兼容老版本）','The new API remains backward compatible with v1.'],
+      ['out of the box','GitHub/README','开箱即用（免繁琐配置）','FastAPI provides Swagger docs out of the box.'],
+      ['under the hood','GitHub/README','在底层、内部原理上','Let us see how this agent works under the hood.'],
+      ['lightweight','GitHub/README','轻量级的、占资源少','SQLite is a lightweight database for local apps.'],
+      ['boilerplate','GitHub/README','样板代码（重复的固定架子）','This tool removes a lot of boilerplate code.'],
+      ['scaffolding','GitHub/README','脚手架（自动生成的项目骨架）','Use the CLI for quick project scaffolding.'],
+      ['roadmap','GitHub/README','路线图（未来开发计划）','Check our roadmap for upcoming features.'],
+      ['changelog / release notes','GitHub/README','更新日志、发版说明','Read the changelog before upgrading.'],
+      ['opt-in / opt-out','GitHub/README','主动开启 / 主动退出','Telemetry is strictly opt-in.'],
+      ['usage','GitHub/README','用法说明','See the Usage section for CLI flags.'],
+      ['troubleshooting','GitHub/README','故障排查、常见问题解决','Check the troubleshooting guide if installation fails.'],
+      ['license (MIT / Apache)','GitHub/README','开源协议（能否商用）','This repo is released under the MIT license.'],
+      ['contributing','GitHub/README','参与开源贡献指南','Pull requests are welcome; see CONTRIBUTING.md.'],
+      // 2. Issue与缩写 (20)
+      ['reproduce (repro)','Issue与缩写','复现（让 Bug 重现）','Could you provide steps to reproduce this bug?'],
+      ['MRE','Issue与缩写','最小复现代码 (Minimal Reproducible Example)','Please attach a minimal reproducible example.'],
+      ['workaround','Issue与缩写','临时绕过方案（治标方案）','As a workaround, restart the container.'],
+      ['regression','Issue与缩写','回归 Bug（以前好的改坏了）','The latest commit caused a regression on iOS.'],
+      ['edge case','Issue与缩写','边界/极端情况','Add a unit test for the empty-input edge case.'],
+      ['refactor','Issue与缩写','重构（不改功能，优化结构）','I will refactor the storage module to keep it clean.'],
+      ['revert','Issue与缩写','回滚、撤销某次提交','We had to revert the PR due to a crash.'],
+      ['merge conflict','Issue与缩写','合并冲突（两人改同一行）','Please resolve the merge conflicts before merging.'],
+      ['upstream / downstream','Issue与缩写','上游（原仓库/调用方）/ 下游','Sync your fork with the upstream repository.'],
+      ['nit / nitpick','Issue与缩写','吹毛求疵的小建议（非阻塞）','Nit: could we rename this variable for clarity?'],
+      ['LGTM','Issue与缩写','Looks Good To Me（我看没问题，准了）','Nice fix, LGTM!'],
+      ['WIP','Issue与缩写','Work In Progress（开发中，先别合）','[WIP] Draft implementation of RAG search.'],
+      ['PTAL','Issue与缩写','Please Take A Look（麻烦帮我看下）','Updated the tests, PTAL!'],
+      ['FYI','Issue与缩写','For Your Information（顺便同步一下）','FYI, the staging server will restart at 6 PM.'],
+      ['TBD / TBA','Issue与缩写','To Be Determined（待定）','The exact release date is still TBD.'],
+      ['TL;DR','Issue与缩写','太长不看版总结','TL;DR: upgrade to v11 to fix duplicate counts.'],
+      ['AFAIK','Issue与缩写','As Far As I Know（据我所知）','AFAIK, Python 3.9 needs __future__ for this type hint.'],
+      ['IMO / IMHO','Issue与缩写','In My (Humble) Opinion（在我看来）','IMO, a simpler loop is easier to maintain here.'],
+      ['ETA','Issue与缩写','预计完成时间 (Estimated Time of Arrival)','Do we have an ETA for the API fix?'],
+      ['RFC','Issue与缩写','技术方案征求意见稿 (Request For Comments)','Let us write a short RFC before changing the schema.'],
+      // 3. 报错调试 (20)
+      ['traceback / stack trace','报错调试','错误调用栈（重点看最底两行）','Please paste the full traceback in the issue.'],
+      ['exception','报错调试','异常（程序跑飞了）','Catch ValueError to handle invalid numbers.'],
+      ['root cause','报错调试','根本原因（真正病根）','We found the root cause of the missing logs.'],
+      ['timeout','报错调试','超时（等太久断开了）','Set a 10-second timeout for external API calls.'],
+      ['assertion (assert)','报错调试','断言（验证结果对不对）','The assertion failed: expected 15 but got 13.'],
+      ['mock / stub','报错调试','模拟替身（测试假装调接口）','Mock the LLM API so tests run fast and free.'],
+      ['coverage','报错调试','测试覆盖率','Our unit test coverage reached 85%.'],
+      ['flaky test','报错调试','时好时坏的不稳定测试','That network test is flaky in CI.'],
+      ['sanity check','报错调试','基础冒烟/常识核查','Let us do a quick sanity check before deploying.'],
+      ['hotfix / patch','报错调试','紧急修复补丁','We pushed a hotfix to production immediately.'],
+      ['fallback','报错调试','兜底/降级方案','Use local cache as a fallback when offline.'],
+      ['graceful degradation','报错调试','优雅降级（部分挂了整体能用）','Design the UI for graceful degradation.'],
+      ['race condition','报错调试','竞态条件（并发抢资源出乱）','Two sync requests caused a race condition.'],
+      ['deadlock','报错调试','死锁（互相卡死等对方）','Avoid nested locks to prevent deadlocks.'],
+      ['memory leak','报错调试','内存泄漏（越跑越占内存）','Unclosed file handles can lead to a memory leak.'],
+      ['syntax error','报错调试','语法错误（漏冒号/拼错）','Missing colon caused a syntax error on line 12.'],
+      ['type mismatch','报错调试','类型不匹配（如字符串加数字）','Convert input() to int to fix the type mismatch.'],
+      ['deprecation warning','报错调试','过期警告','Ignore the deprecation warning for now.'],
+      ['verbose','报错调试','详细输出模式（打更多日志）','Run pytest -v for verbose output.'],
+      ['reproducible','报错调试','可稳定复现的','Is this bug reproducible on macOS?'],
+      // 4. 后端部署 (20)
+      ['endpoint','后端部署','API 接口地址','Expose a POST /reviews endpoint in FastAPI.'],
+      ['payload','后端部署','请求/响应携带的数据体','Send the essay text in the JSON payload.'],
+      ['schema','后端部署','数据结构规范/表结构','Define the response schema with Pydantic.'],
+      ['serialization','后端部署','序列化（对象转 JSON 字符串）','Serialize the Python dict into JSON before saving.'],
+      ['authentication (AuthN)','后端部署','身份认证（你是谁？登录/Token）','Pass the GitHub Token for authentication.'],
+      ['authorization (AuthZ)','后端部署','权限校验（你能干嘛？权限）','Check user authorization before deleting data.'],
+      ['rate limit','后端部署','限流（防请求太快被封）','Handle HTTP 429 rate limit errors with retries.'],
+      ['latency','后端部署','延迟（响应快不快，如 200ms）','Streaming reduces perceived latency for users.'],
+      ['throughput','后端部署','吞吐量（每秒处理多少请求）','Async workers improved our throughput by 3x.'],
+      ['scalability (scalable)','后端部署','可扩展性（用户暴涨扛不扛得住）','Stateless APIs are much easier to scale.'],
+      ['concurrency','后端部署','并发处理能力','Use asyncio for high I/O concurrency.'],
+      ['asynchronous (async)','后端部署','异步的（不干等，先干别的）','Make asynchronous calls to speed up batch reviews.'],
+      ['idempotent','后端部署','幂等的（点一次和十次结果一样）','Make the payment webhook idempotent.'],
+      ['webhook','后端部署','回调钩子（事件触发自动推送）','GitHub triggers a webhook on every git push.'],
+      ['streaming (SSE)','后端部署','流式传输（打字机逐字吐出）','Use Server-Sent Events for real-time streaming.'],
+      ['container / image','后端部署','容器 / 镜像（Docker 核心）','Build a Docker image and run it as a container.'],
+      ['volume (mount)','后端部署','数据卷挂载（容器删了数据不丢）','Mount a volume to persist the SQLite database.'],
+      ['staging / production','后端部署','预发布测试环境 / 线上正式环境','Test every migration on staging before production.'],
+      ['CI/CD','后端部署','持续集成与部署（自动测+上线）','GitHub Actions handles our CI/CD pipeline.'],
+      ['rollback','后端部署','回滚（新版出事秒切回老版）','Keep the previous image ready for instant rollback.'],
+      // 5. AI与Agent (20)
+      ['prompt / system prompt','AI与Agent','提示词 / 系统角色指令','Keep the system prompt clear and structured.'],
+      ['context window','AI与Agent','上下文窗口（一次能看多长）','Summarize old turns to fit the context window.'],
+      ['token','AI与Agent','词元（大模型计费长度单位）','Log prompt and completion tokens to track cost.'],
+      ['inference','AI与Agent','模型推理（跑模型生成回答）','Quantization speeds up local model inference.'],
+      ['embedding','AI与Agent','向量嵌入（文字转数字坐标）','Generate embeddings for each document chunk.'],
+      ['vector store / vector DB','AI与Agent','向量数据库（存文本语义向量）','Store PDF chunks in a local vector store.'],
+      ['RAG','AI与Agent','检索增强生成（先查资料再答）','Build a hybrid RAG pipeline over HR policies.'],
+      ['chunk / chunking','AI与Agent','文本切块（长文档切小段）','Use overlapping chunks of 500 characters.'],
+      ['rerank / reranker','AI与Agent','重排序（精筛最相关的前几段）','Add a reranker to boost Top-3 retrieval accuracy.'],
+      ['hallucination','AI与Agent','大模型幻觉（一本正经胡说）','Cite source page numbers to reduce hallucination.'],
+      ['grounding','AI与Agent','事实锚定（回答必须基于原文）','Enforce strict grounding in the retrieved context.'],
+      ['tool calling','AI与Agent','工具调用（模型决定调函数）','Register read-only SQL queries via tool calling.'],
+      ['orchestration','AI与Agent','编排（控制多步流程与状态）','Use a lightweight state machine for orchestration.'],
+      ['guardrail','AI与Agent','安全护栏（拦截越权或偏见）','Add guardrails to block biased hiring criteria.'],
+      ['evaluation (eval)','AI与Agent','自动化评测 / 基准测试','Run our 20-question eval set after every change.'],
+      ['human-in-the-loop','AI与Agent','人工审批闭环（关键动作确认）','Pause for human-in-the-loop approval before sending.'],
+      ['fine-tuning','AI与Agent','模型微调（拿专有数据再训）','Try prompt engineering and RAG before fine-tuning.'],
+      ['deterministic / stochastic','AI与Agent','确定性的 / 随机性的','LLMs are stochastic, so always validate JSON.'],
+      ['TTFT','AI与Agent','首字延迟 (Time to First Token)','Streaming dramatically lowers TTFT.'],
+      ['MCP','AI与Agent','模型上下文协议 (Model Context Protocol)','Expose the database safely through an MCP server.'],
+      // 6. 职场交流短语 (20)
+      ['walk through','职场交流短语','带大家过一遍、一步步讲清','Let me walk you through how this script works.'],
+      ['on the same page','职场交流短语','达成共识、信息对齐','Just making sure we are all on the same page.'],
+      ['align on','职场交流短语','在某事上对齐一致','Let us align on the API contract first.'],
+      ['follow up','职场交流短语','跟进、后续再联系','I will follow up with you after running the tests.'],
+      ['catch up','职场交流短语','碰头聊聊近况 / 补上进度','Let us catch up over coffee this Friday!'],
+      ['sync up (quick sync)','职场交流短语','快速对一下进度','Do you have 5 minutes for a quick sync?'],
+      ['figure out','职场交流短语','想办法搞定、弄明白','I am trying to figure out why cache did not refresh.'],
+      ['sort out','职场交流短语','理顺、解决麻烦事','Do not worry, we will sort it out before release.'],
+      ['look into','职场交流短语','查一下、深入调查','Thanks for reporting—I will look into this today.'],
+      ['reach out (to)','职场交流短语','主动联系某人','Feel free to reach out if you hit any blockers.'],
+      ['circle back','职场交流短语','稍后再回头讨论这事','Let us circle back to this after the demo.'],
+      ['keep ... in the loop','职场交流短语','随时同步进展、别漏掉某人','Please keep me in the loop on interview updates.'],
+      ['wrap up','职场交流短语','收尾、结束会议或工作','Let us wrap up today with clear action items.'],
+      ['hand over','职场交流短语','工作交接','I will hand over the docs before my vacation.'],
+      ['bring up','职场交流短语','提出（一个问题或话题）','Glad you brought that up—it is a key risk.'],
+      ['narrow down','职场交流短语','缩小排查范围','We narrowed the bug down to the date helper.'],
+      ['push back','职场交流短语','婉拒、争取延期或反对','We might need to push back the deadline by 2 days.'],
+      ['blocker','职场交流短语','卡脖子/阻塞进度的事','Any blockers on your side today?'],
+      ['takeaway','职场交流短语','核心收获、关键结论','My main takeaway is to always test edge cases.'],
+      ['touch base','职场交流短语','简单碰个头联系一下','Let us touch base next Monday morning.'],
+      // 7. 面试沟通句型 (20)
+      ['trade-off','面试沟通句型','权衡取舍（面试高频神词！）','There is a trade-off between accuracy and latency.'],
+      ['pros and cons','面试沟通句型','利弊、优缺点','Let us weigh the pros and cons of both approaches.'],
+      ['from scratch','面试沟通句型','从零手写、从头搭建','I built a ReAct agent from scratch in pure Python.'],
+      ['rule of thumb','面试沟通句型','经验法则','As a rule of thumb, keep functions small and testable.'],
+      ['in a nutshell','面试沟通句型','简而言之、一句话总结','In a nutshell, hybrid search boosted accuracy by 25%.'],
+      ['it depends on...','面试沟通句型','这取决于……（防止把话说死）','It depends on whether we prioritize speed or cost.'],
+      ['that makes sense','面试沟通句型','有道理、我听懂了（自然回应）','Oh, that makes total sense!'],
+      ['good point','面试沟通句型','说得好、好问题（缓解紧张）','That is a really good point—I had not considered that.'],
+      ['correct me if I am wrong','面试沟通句型','如果我说错了请纠正我','Correct me if I am wrong, but EP needs a salary floor.'],
+      ['just to make sure I understand...','面试沟通句型','确认没听错（面试防答偏！）','Just to make sure I understand, are we optimizing latency?'],
+      ['could you clarify...','面试沟通句型','能稍微解释清楚一下……吗','Could you clarify the expected input format?'],
+      ['let me double-check','面试沟通句型','我再确认一下','Let me double-check the logs and get back to you.'],
+      ['I will get back to you on that','面试沟通句型','我查完回复你（不懂别瞎编）','I am not 100% sure right now—I will get back to you.'],
+      ['bear with me','面试沟通句型','稍微等我一下（开文件/共享时）','Bear with me for a second while I open VS Code.'],
+      ['sounds good to me','面试沟通句型','听起来不错、没问题','Sounds good to me, let us go with option B.'],
+      ['sorry, you broke up a bit','面试沟通句型','抱歉刚才网络卡了没听清','Sorry, you broke up a bit—could you repeat that?'],
+      ['bottleneck','面试沟通句型','性能瓶颈、卡点','Database queries were the main bottleneck.'],
+      ['self-taught','面试沟通句型','自学的（介绍你 408/AI 背景）','I am a self-taught Python developer with an HR background.'],
+      ['hands-on','面试沟通句型','动手的、实战型的','I have hands-on experience building FastAPI and RAG apps.'],
+      ['learning curve','面试沟通句型','学习曲线（上手难度）','Python has a much gentler learning curve than C.'],
+      // 8. 简历强动词 (20)
+      ['built / developed','简历强动词','构建、开发了','Built a FastAPI + SQLite backend for AI writing feedback.'],
+      ['designed / architected','简历强动词','设计了架构','Designed a hybrid BM25 + vector retrieval pipeline.'],
+      ['implemented','简历强动词','落地实现了某功能','Implemented SSE streaming for real-time LLM responses.'],
+      ['optimized','简历强动词','优化了（性能/成本）','Optimized chunking, raising Hit@3 from 65% to 90%.'],
+      ['automated','简历强动词','自动化了某流程','Automated API testing with pytest and TestClient.'],
+      ['integrated','简历强动词','集成了某服务/协议','Integrated an MCP server for read-only SQLite access.'],
+      ['reduced ... by X%','简历强动词','将耗时/成本降低了 X%','Reduced batch review latency by 60% using asyncio.'],
+      ['resolved / fixed','简历强动词','解决、修复了','Resolved timezone-mismatch sync bugs across iOS and macOS.'],
+      ['troubleshot / debugged','简历强动词','排查并定位了故障','Debugged a CORS and caching issue in a PWA dashboard.'],
+      ['migrated','简历强动词','迁移了（旧系统到新系统）','Migrated single-script prototypes into modular Python packages.'],
+      ['deployed','简历强动词','部署上线了','Deployed containerized FastAPI services with Docker Compose.'],
+      ['evaluated / benchmarked','简历强动词','量化评测、压测了','Benchmarked retrieval accuracy across a 20-question eval set.'],
+      ['refactored','简历强动词','重构优化了代码','Refactored storage logic to improve testability.'],
+      ['streamlined','简历强动词','精简提效了流程','Streamlined candidate screening with human-in-the-loop checks.'],
+      ['validated','简历强动词','校验、验证了','Validated structured LLM JSON responses using Pydantic.'],
+      ['collaborated','简历强动词','协作配合了','Collaborated across HR and engineering workflows.'],
+      ['documented','简历强动词','编写了规范文档','Documented architecture diagrams and setup guides in English.'],
+      ['maintained','简历强动词','持续维护了','Maintained CI checks and backward-compatible schemas.'],
+      ['mitigated','简历强动词','缓解、降低了（风险/偏见）','Mitigated hiring bias via explicit guardrail rules.'],
+      ['delivered','简历强动词','完整交付了','Delivered an end-to-end HR+AI compliance agent MVP.']
+    ];
+
+    const vocabModal = document.getElementById('vocabModal');
+    let vocabCat = '全部';
+    let vocabQuery = '';
+    let vocabMaskMode = false;
+    let vocabOnlyUnmastered = false;
+    const vocabRevealed = new Set();
+
+    function openVocabModal() {
+      vocabModal.classList.remove('hidden');
+      renderVocabModal();
+    }
+
+    function renderVocabModal() {
+      if (!state.vocabDone) state.vocabDone = {};
+      const masteredCount = VOCAB_DATA.filter(([term]) => !!state.vocabDone[term]).length;
+      document.getElementById('vocabProgressBadge').textContent = `已掌握 ${masteredCount} / ${VOCAB_DATA.length}`;
+      document.getElementById('vocabMaskBtn').classList.toggle('primary', vocabMaskMode);
+      document.getElementById('vocabUnmasteredBtn').classList.toggle('primary', vocabOnlyUnmastered);
+
+      const catsBar = document.getElementById('vocabCatsBar');
+      catsBar.innerHTML = VOCAB_CATS.map(c => `<button type="button" class="vocab-cat-btn ${c === vocabCat ? 'active' : ''}" data-vcat="${c}">${c}</button>`).join('');
+      catsBar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        vocabCat = b.dataset.vcat;
+        renderVocabModal();
+      }));
+
+      const q = vocabQuery.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter(([term, cat, zh, ex]) => {
+        if (vocabCat !== '全部' && cat !== vocabCat) return false;
+        if (vocabOnlyUnmastered && state.vocabDone[term]) return false;
+        if (q && !(term.toLowerCase().includes(q) || zh.toLowerCase().includes(q) || ex.toLowerCase().includes(q) || cat.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const escV = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const listBox = document.getElementById('vocabListBox');
+      if (!filtered.length) {
+        listBox.innerHTML = '<div class="note-box">没有匹配词条，试试换个关键词或关闭「只看未掌握」。</div>';
+        return;
+      }
+      listBox.innerHTML = filtered.map(([term, cat, zh, ex], idx) => {
+        const mastered = !!state.vocabDone[term];
+        const hideZh = vocabMaskMode && !vocabRevealed.has(term);
+        return `
+          <div class="vocab-item ${mastered ? 'mastered' : ''}">
+            <button type="button" class="check-wrap ${mastered ? 'checked' : ''}" data-vterm="${escV(term)}" aria-label="标记已掌握">${checkSvg()}</button>
+            <div class="vocab-main" data-vreveal="${escV(term)}">
+              <div class="vocab-head">
+                <span class="vocab-term">${escV(term)}</span>
+                <span class="vocab-tag">${escV(cat)}</span>
+              </div>
+              ${hideZh
+                ? '<div class="vocab-masked">点击展开中文释义与例句</div>'
+                : `<div class="vocab-zh">${escV(zh)}</div><div class="vocab-ex">${escV(ex)}</div>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listBox.querySelectorAll('[data-vterm]').forEach(btn => btn.addEventListener('click', () => {
+        const t = btn.dataset.vterm;
+        state.vocabDone[t] = !state.vocabDone[t];
+        persistState(true);
+        renderVocabModal();
+      }));
+      listBox.querySelectorAll('[data-vreveal]').forEach(el => el.addEventListener('click', () => {
+        if (!vocabMaskMode) return;
+        const t = el.dataset.vreveal;
+        if (vocabRevealed.has(t)) vocabRevealed.delete(t);
+        else vocabRevealed.add(t);
+        renderVocabModal();
+      }));
+    }
+
+    document.getElementById('closeVocabModal').addEventListener('click', () => vocabModal.classList.add('hidden'));
+    vocabModal.addEventListener('click', e => { if (e.target === vocabModal) vocabModal.classList.add('hidden'); });
+    document.getElementById('openVocabFromGuideBtn').addEventListener('click', openVocabModal);
+    document.getElementById('vocabSearchInput').addEventListener('input', e => { vocabQuery = e.target.value; renderVocabModal(); });
+    document.getElementById('vocabMaskBtn').addEventListener('click', () => {
+      vocabMaskMode = !vocabMaskMode;
+      vocabRevealed.clear();
+      renderVocabModal();
+    });
+    document.getElementById('vocabUnmasteredBtn').addEventListener('click', () => {
+      vocabOnlyUnmastered = !vocabOnlyUnmastered;
+      renderVocabModal();
     });
 
     renderAll();
