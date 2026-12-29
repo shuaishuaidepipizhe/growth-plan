@@ -795,6 +795,7 @@
         <div class="brand-row">
           <h1>2027 成长看板</h1>
           <span id="phaseChip" class="phase-chip">L1 · 第 1 周</span>
+          <span class="phase-chip" style="opacity:0.7;">v11</span>
         </div>
         <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 日新海外就业实战版</div>
       </div>
@@ -2094,6 +2095,67 @@
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
 
+    function normalizeWeeklyData(st) {
+      let changed = false;
+      const fixDateKey = (dateStr, dayIdNum) => {
+        const dt = parseDateLocal(dateStr);
+        const actualWeekday = dt.getDay() === 0 ? 7 : dt.getDay();
+        if (actualWeekday === dayIdNum) return dateStr;
+        dt.setDate(dt.getDate() + (dayIdNum - actualWeekday));
+        return formatDateLocal(dt);
+      };
+
+      if (st.dailyChecks && typeof st.dailyChecks === 'object') {
+        const nextChecks = {};
+        const mismatched = [];
+        Object.entries(st.dailyChecks).forEach(([k, v]) => {
+          const m = /^(\d{4}-\d{2}-\d{2})_d([1-7])_(.+)$/.exec(k);
+          if (!m) {
+            nextChecks[k] = v;
+            return;
+          }
+          const fixedDate = fixDateKey(m[1], Number(m[2]));
+          if (fixedDate === m[1]) {
+            nextChecks[k] = v;
+          } else {
+            changed = true;
+            if (v) mismatched.push(`${fixedDate}_d${m[2]}_${m[3]}`);
+          }
+        });
+        mismatched.forEach(nk => { nextChecks[nk] = true; });
+        st.dailyChecks = nextChecks;
+      }
+
+      ['workoutLogs', 'ieltsNotes'].forEach(field => {
+        if (!st[field] || typeof st[field] !== 'object') return;
+        const nextMap = {};
+        const mismatched = [];
+        Object.entries(st[field]).forEach(([k, v]) => {
+          const m = /^(\d{4}-\d{2}-\d{2})_d([1-7])$/.exec(k);
+          if (!m) {
+            if (v) nextMap[k] = v;
+            return;
+          }
+          const fixedDate = fixDateKey(m[1], Number(m[2]));
+          if (fixedDate === m[1]) {
+            if (v) nextMap[k] = v;
+          } else {
+            changed = true;
+            if (v && String(v).trim()) mismatched.push([`${fixedDate}_d${m[2]}`, String(v).trim()]);
+          }
+        });
+        mismatched.forEach(([nk, val]) => {
+          if (nextMap[nk] && nextMap[nk] !== val) nextMap[nk] = `${nextMap[nk]} | ${val}`;
+          else if (!nextMap[nk]) nextMap[nk] = val;
+        });
+        st[field] = nextMap;
+      });
+
+      return changed;
+    }
+
+    if (normalizeWeeklyData(state)) saveLocal(STORAGE_KEY, state);
+
     function getTodayDateStr() {
       return formatDateLocal(new Date());
     }
@@ -2156,6 +2218,7 @@
       base.ieltsNotes = Object.assign({}, remoteNewer ? localObj.ieltsNotes : remoteObj.ieltsNotes, remoteNewer ? remoteObj.ieltsNotes : localObj.ieltsNotes);
       base.milestonesDone = Object.assign({}, remoteNewer ? localObj.milestonesDone : remoteObj.milestonesDone, remoteNewer ? remoteObj.milestonesDone : localObj.milestonesDone);
       if (!TECH_BY_PHASE[base.phase]) base.phase = 'w1';
+      normalizeWeeklyData(base);
       return base;
     }
 
@@ -2176,12 +2239,19 @@
         const fileObj = gist.files && gist.files['growth_progress.json'];
         if (fileObj && fileObj.content) {
           const prevSelectedDay = state.selectedDay;
-          state = mergeState(state, JSON.parse(fileObj.content));
+          const remoteParsed = JSON.parse(fileObj.content);
+          const remoteHadMismatched = normalizeWeeklyData(Object.assign({}, remoteParsed));
+          state = mergeState(state, remoteParsed);
           if (state.autoWeek) {
             state.phase = computeAutoPhase(state.startDate).phase;
             state.selectedDay = notify ? prevSelectedDay : todayDefault;
           }
           saveLocal(STORAGE_KEY, state);
+          if (remoteHadMismatched) {
+            state.updatedAt = Date.now();
+            saveLocal(STORAGE_KEY, state);
+            pushToCloud();
+          }
         }
         setSyncUI(true, '已云同步');
         if (notify) showToast('已从云端拉取最新进度');
@@ -2321,6 +2391,7 @@
       Object.entries(state.dailyChecks).forEach(([k, v]) => {
         if (!v) return;
         const d = k.split('_')[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
         dateCounts[d] = (dateCounts[d] || 0) + 1;
       });
       document.getElementById('streakText').textContent = `${Object.values(dateCounts).filter(c => c >= 3).length} 天`;
@@ -2439,6 +2510,26 @@
         let bodyHtml = '';
 
         if (t.exercises) {
+          const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const allWorkoutLogs = Object.entries(state.workoutLogs || {})
+            .filter(([, val]) => val && String(val).trim())
+            .sort((a, b) => b[0].localeCompare(a[0]));
+          const historyHtml = allWorkoutLogs.length > 0 ? `
+            <details class="hint-drawer" style="background:var(--fit-soft);">
+              <summary style="color:var(--fit-color);">
+                <span>📋 已保存的历史训练速记（共 ${allWorkoutLogs.length} 条，云端永久留档）</span>
+                <span class="hint-chevron">▶</span>
+              </summary>
+              <div class="hint-body">
+                ${allWorkoutLogs.map(([k, val]) => {
+                  const m = /^(\d{4}-\d{2}-\d{2})_d([1-7])$/.exec(k);
+                  const dObj = m ? DAYS.find(x => x.id === Number(m[2])) : null;
+                  const label = m && dObj ? `${m[1]}（${dObj.label}）` : k;
+                  return `<div><strong>${escHtml(label)}：</strong>${escHtml(val)}</div>`;
+                }).join('')}
+              </div>
+            </details>
+          ` : '';
           bodyHtml = `
             ${t.prep ? `<div style="font-size:12px; color:var(--muted);">${t.prep}</div>` : ''}
             <div class="exercise-list">
@@ -2456,8 +2547,9 @@
               `).join('')}
             </div>
             <div class="log-box">
-              <input id="workoutLogInput" class="log-input" type="text" placeholder="速记今日配重/配速（例如：推胸机25kg×12、慢跑6:40）自动同步..." value="${savedLog.replace(/"/g, '&quot;')}" />
+              <input id="workoutLogInput" class="log-input" type="text" placeholder="速记今日配重/配速（例如：推胸机25kg×12、慢跑6:40）自动同步..." value="${escAttr(savedLog)}" />
             </div>
+            ${historyHtml}
           `;
         } else if (t.steps) {
           bodyHtml = `<ul class="step-list">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>`;
