@@ -143,8 +143,8 @@
     }
     .summary-top {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
     }
     .metric { display: flex; flex-direction: column; gap: 2px; }
     .metric-label { font-size: 11px; color: var(--muted); }
@@ -177,15 +177,31 @@
       position: relative;
     }
     .day-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .day-pill.day-done {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--muted);
+      filter: grayscale(1);
+    }
+    .day-pill.day-done .day-sub { opacity: 0.9; font-weight: 600; }
     .day-pill.active {
       background: var(--primary);
       color: var(--primary-text);
       border-color: var(--primary);
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+      filter: none;
+    }
+    .day-pill.day-done.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      filter: grayscale(1);
     }
     .day-sub { font-size: 10px; font-weight: 500; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
     .today-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); position: absolute; top: 5px; right: 6px; }
     .day-pill.active .today-dot { background: #ffffff; }
+    .day-pill.day-done.active .today-dot { background: var(--surface); }
 
     /* Segmented Control Navigation */
     .segmented {
@@ -239,7 +255,45 @@
       transition: border-color 0.16s ease, opacity 0.18s ease;
     }
     .task-card { display: flex; align-items: stretch; }
-    .task-card.done { opacity: 0.64; }
+    .task-card.done {
+      opacity: 0.62;
+      filter: grayscale(1);
+      background: var(--surface-2);
+    }
+    .task-card.done .task-accent { background: var(--border-strong); }
+    .done-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+    tr.week-row-done {
+      opacity: 0.56;
+      filter: grayscale(1);
+      background: var(--surface-2);
+    }
+    tr.week-row-done td { text-decoration: line-through; color: var(--muted); }
+    tr.week-row-done td:first-child { text-decoration: none; }
+    .m-card.day-done {
+      opacity: 0.6;
+      filter: grayscale(1);
+    }
+    .m-card.day-done .m-card-row { text-decoration: line-through; color: var(--muted); }
+    .week-badge {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: middle;
+    }
     .task-accent { width: 4px; flex-shrink: 0; background: var(--code-color); }
     .task-accent.fit { background: var(--fit-color); }
     .task-accent.ielts { background: var(--ielts-color); }
@@ -698,7 +752,7 @@
       .brand-sub { font-size: 11px; }
       .btn { height: 34px; padding: 0 10px; font-size: 12px; }
       .summary-card { padding: 13px 12px; gap: 10px; }
-      .metric-val { font-size: 16px; }
+      .metric-val { font-size: 15px; }
       .week-strip { gap: 4px; }
       .day-pill { height: 52px; border-radius: 11px; gap: 2px; font-size: 12px; }
       .day-sub { font-size: 10px; }
@@ -757,8 +811,12 @@
     <section class="summary-card">
       <div class="summary-top">
         <div class="metric">
-          <span class="metric-label">今日完成</span>
+          <span id="dayProgressLabel" class="metric-label">今日完成</span>
           <span id="todayProgressText" class="metric-val">0 / 4</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">本周完成</span>
+          <span id="weekProgressText" class="metric-val">0 / 28</span>
         </div>
         <div class="metric">
           <span class="metric-label">累计打卡</span>
@@ -2032,9 +2090,51 @@
     let cloudCfg = loadLocal(CLOUD_CFG_KEY) || { token: '', gistId: '' };
     let mobileUrl = '';
 
+    function formatDateLocal(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+    }
+
     function getTodayDateStr() {
-      const n = new Date();
-      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+      return formatDateLocal(new Date());
+    }
+
+    function getDateForWeekday(dayId) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayWeekday = today.getDay() === 0 ? 7 : today.getDay();
+      const target = new Date(today);
+      target.setDate(today.getDate() + (dayId - todayWeekday));
+      return formatDateLocal(target);
+    }
+
+    function getDayKey(dayId, phase) {
+      const autoInfo = computeAutoPhase(state.startDate);
+      if (phase === autoInfo.phase) {
+        return `${getDateForWeekday(dayId)}_d${dayId}`;
+      }
+      return `${phase}_d${dayId}`;
+    }
+
+    function getDayPrefix(dayId, phase) {
+      return `${getDayKey(dayId, phase)}_`;
+    }
+
+    function getDayStats(dayId, phase) {
+      const prefix = getDayPrefix(dayId, phase);
+      const tasks = getTasksForDay(dayId, phase);
+      const done = tasks.filter(t => !!state.dailyChecks[prefix + t.slot]).length;
+      return { done, total: tasks.length, isAllDone: done === tasks.length && tasks.length > 0 };
+    }
+
+    function getWeekStats(phase) {
+      let done = 0;
+      let total = 0;
+      DAYS.forEach(d => {
+        const s = getDayStats(d.id, phase);
+        done += s.done;
+        total += s.total;
+      });
+      return { done, total };
     }
 
     function showToast(msg) {
@@ -2075,10 +2175,11 @@
         const gist = await res.json();
         const fileObj = gist.files && gist.files['growth_progress.json'];
         if (fileObj && fileObj.content) {
+          const prevSelectedDay = state.selectedDay;
           state = mergeState(state, JSON.parse(fileObj.content));
           if (state.autoWeek) {
             state.phase = computeAutoPhase(state.startDate).phase;
-            state.selectedDay = todayDefault;
+            state.selectedDay = notify ? prevSelectedDay : todayDefault;
           }
           saveLocal(STORAGE_KEY, state);
         }
@@ -2208,11 +2309,13 @@
       document.getElementById('phaseChip').textContent = meta.chip;
       document.getElementById('topSubtext').textContent = meta.sub;
 
-      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
-      const tasks = getTasksForDay(state.selectedDay, state.phase);
-      const done = tasks.filter(t => state.dailyChecks[prefix + t.slot]).length;
-      document.getElementById('todayProgressText').textContent = `${done} / ${tasks.length}`;
-      document.getElementById('todayProgressBar').style.width = `${Math.round(done / tasks.length * 100)}%`;
+      const curDayObj = DAYS.find(d => d.id === state.selectedDay);
+      const dayStats = getDayStats(state.selectedDay, state.phase);
+      const weekStats = getWeekStats(state.phase);
+      document.getElementById('dayProgressLabel').textContent = state.selectedDay === todayDefault ? '今日完成' : `${curDayObj.label}完成`;
+      document.getElementById('todayProgressText').textContent = `${dayStats.done} / ${dayStats.total}`;
+      document.getElementById('weekProgressText').textContent = `${weekStats.done} / ${weekStats.total}`;
+      document.getElementById('todayProgressBar').style.width = `${Math.round(dayStats.done / dayStats.total * 100)}%`;
 
       const dateCounts = {};
       Object.entries(state.dailyChecks).forEach(([k, v]) => {
@@ -2289,17 +2392,18 @@
         const active = d.id === state.selectedDay;
         const isToday = d.id === todayDefault;
         const fitShort = WORKOUT_BY_TIER[tier][d.id].short;
+        const ds = getDayStats(d.id, state.phase);
+        const subText = ds.isAllDone ? `✓ ${fitShort}` : (ds.done > 0 ? `${ds.done}/${ds.total}` : fitShort);
         return `
-          <button class="day-pill ${active ? 'active' : ''}" data-day="${d.id}">
+          <button class="day-pill ${ds.isAllDone ? 'day-done' : ''} ${active ? 'active' : ''}" data-day="${d.id}">
             ${isToday ? '<span class="today-dot"></span>' : ''}
             <span>周${d.short}</span>
-            <span class="day-sub">${fitShort}</span>
+            <span class="day-sub">${subText}</span>
           </button>
         `;
       }).join('');
       strip.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
         state.selectedDay = Number(btn.dataset.day);
-        state.autoWeek = false;
         saveAndRender();
       }));
     }
@@ -2317,12 +2421,13 @@
       const curDay = DAYS.find(d => d.id === state.selectedDay);
       const meta = PHASE_META[state.phase];
       const autoInfo = computeAutoPhase(state.startDate);
+      const dayStats = getDayStats(state.selectedDay, state.phase);
       const isViewingOther = state.selectedDay !== todayDefault || state.phase !== autoInfo.phase;
       document.getElementById('backTodayBtn').classList.toggle('hidden', !isViewingOther);
-      document.getElementById('todayBannerText').innerHTML = `<strong>${meta.name} · ${curDay.label}</strong>`;
+      document.getElementById('todayBannerText').innerHTML = `<strong>${meta.name} · ${curDay.label}</strong>${dayStats.isAllDone ? ' <span class="week-badge">✓ 本周已通关</span>' : ''}`;
 
-      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
-      const logKey = `${getTodayDateStr()}_d${state.selectedDay}`;
+      const logKey = getDayKey(state.selectedDay, state.phase);
+      const prefix = `${logKey}_`;
       const savedLog = (state.workoutLogs && state.workoutLogs[logKey]) || '';
       const savedIeltsNote = (state.ieltsNotes && state.ieltsNotes[logKey]) || '';
       const customUrl = safeExternalUrl(state.customIeltsUrl);
@@ -2445,7 +2550,10 @@
                 </button>
                 <div class="task-head-main">
                   <div class="task-badges">
-                    <span class="cat-pill ${t.cls}">${t.tag}</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <span class="cat-pill ${t.cls}">${t.tag}</span>
+                      ${checked ? '<span class="done-pill">✓ 本周已完成</span>' : ''}
+                    </div>
                     <span class="time-label">${t.time}</span>
                   </div>
                   <h3 class="task-title">${t.title}</h3>
@@ -2509,20 +2617,24 @@
 
     function renderWeekTable() {
       const meta = PHASE_META[state.phase];
-      document.getElementById('weekTableTitle').textContent = `${meta.name} · 一周总览`;
+      const ws = getWeekStats(state.phase);
+      document.getElementById('weekTableTitle').textContent = `${meta.name} · 一周总览（已完成 ${ws.done}/${ws.total}）`;
       const tbody = document.getElementById('weekTableBody');
-      tbody.innerHTML = DAYS.map(d => `
-        <tr class="clickable" data-jump="${d.id}">
-          <td><strong>${d.label}</strong></td>
-          <td>${TECH_BY_PHASE[state.phase][d.id].title}</td>
-          <td><strong style="color:var(--fit-color);">${WORKOUT_BY_TIER[meta.tier][d.id].tableLabel}</strong></td>
-          <td>${IELTS_BY_TIER[meta.tier][d.id].title}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = DAYS.map(d => {
+        const ds = getDayStats(d.id, state.phase);
+        const badge = ds.isAllDone ? '<span class="week-badge">✓ 已完成</span>' : (ds.done > 0 ? `<span class="week-badge">${ds.done}/${ds.total}</span>` : '');
+        return `
+          <tr class="clickable ${ds.isAllDone ? 'week-row-done' : ''}" data-jump="${d.id}">
+            <td><strong>${d.label}</strong>${badge}</td>
+            <td>${TECH_BY_PHASE[state.phase][d.id].title}</td>
+            <td><strong style="color:var(--fit-color);">${WORKOUT_BY_TIER[meta.tier][d.id].tableLabel}</strong></td>
+            <td>${IELTS_BY_TIER[meta.tier][d.id].title}</td>
+          </tr>
+        `;
+      }).join('');
       tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => {
         state.selectedDay = Number(tr.dataset.jump);
         state.activeTab = 'today';
-        state.autoWeek = false;
         saveAndRender();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
@@ -2530,21 +2642,22 @@
       const mobileCards = document.getElementById('weekMobileCards');
       mobileCards.innerHTML = DAYS.map(d => {
         const fit = WORKOUT_BY_TIER[meta.tier][d.id];
+        const ds = getDayStats(d.id, state.phase);
+        const badge = ds.isAllDone ? '<span class="week-badge">✓ 已完成</span>' : (ds.done > 0 ? `<span class="week-badge">${ds.done}/${ds.total}</span>` : '');
         return `
-          <div class="m-card clickable" data-jump="${d.id}">
+          <div class="m-card clickable ${ds.isAllDone ? 'day-done' : ''}" data-jump="${d.id}">
             <div class="m-card-head">
-              <strong style="font-size:14px;">${d.label}</strong>
+              <div><strong style="font-size:14px;">${d.label}</strong>${badge}</div>
               <span class="cat-pill fit">${fit.tableLabel}</span>
             </div>
             <div class="m-card-row"><strong>代码：</strong><span>${TECH_BY_PHASE[state.phase][d.id].title}</span></div>
-            <div class="m-card-row"><strong>雅思：</strong><span>${IELTS_BY_TIER[meta.tier][d.id].title}</span></div>
+            <div class="m-card-row"><strong>英语：</strong><span>${IELTS_BY_TIER[meta.tier][d.id].title}</span></div>
           </div>
         `;
       }).join('');
       mobileCards.querySelectorAll('.m-card').forEach(card => card.addEventListener('click', () => {
         state.selectedDay = Number(card.dataset.jump);
         state.activeTab = 'today';
-        state.autoWeek = false;
         saveAndRender();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
@@ -2639,11 +2752,11 @@
     document.getElementById('quickSyncBtn').addEventListener('click', () => syncAll(true));
 
     document.getElementById('resetTodayBtn').addEventListener('click', () => {
-      const prefix = `${getTodayDateStr()}_d${state.selectedDay}_`;
+      const prefix = getDayPrefix(state.selectedDay, state.phase);
       ['morning', 'afternoon', 'evening_fit', 'night_ielts'].forEach(s => delete state.dailyChecks[prefix + s]);
       saveAndRender();
       settingsModal.classList.add('hidden');
-      showToast('已重置今日勾选');
+      showToast('已重置当前查看日的勾选');
     });
 
     document.getElementById('copyMobileBtn').addEventListener('click', async () => {
