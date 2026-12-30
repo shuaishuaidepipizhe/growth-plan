@@ -493,10 +493,16 @@
       transition: all 0.14s ease;
     }
     .set-pill:active { transform: scale(0.93); }
+    .set-pill.bonus {
+      border-style: dashed;
+      opacity: 0.78;
+    }
     .set-pill.done {
       background: var(--fit-color);
       border-color: var(--fit-color);
+      border-style: solid;
       color: #ffffff;
+      opacity: 1;
     }
     .last-wt-hint { font-size: 11px; color: var(--muted); }
 
@@ -1021,7 +1027,7 @@
         <div class="brand-row">
           <h1>2027 成长看板</h1>
           <span id="phaseChip" class="phase-chip">L1 · 第 1 周</span>
-          <span class="phase-chip" style="opacity:0.7;">v15</span>
+          <span class="phase-chip" style="opacity:0.7;">v16</span>
         </div>
         <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 日新海外就业实战版</div>
       </div>
@@ -2848,10 +2854,10 @@
       const setsStr = String(ex.sets || '');
       const m = /(\d+)\s*(?:组|×)/.exec(setsStr);
       if (m) {
-        const count = Math.min(6, Math.max(1, Number(m[1])));
-        return { isStrength: true, count };
+        const targetCount = Math.min(5, Math.max(1, Number(m[1])));
+        return { isStrength: true, count: 5, targetCount };
       }
-      return { isStrength: false, count: 1 };
+      return { isStrength: false, count: 1, targetCount: 1 };
     }
 
     function getExerciseEntry(logKey, ex) {
@@ -2861,13 +2867,13 @@
       const savedLastW = state.lastWeights && typeof state.lastWeights[ex.name] === 'number' ? state.lastWeights[ex.name] : null;
       const weight = existing && typeof existing.w === 'number' ? existing.w : (savedLastW !== null ? savedLastW : 0);
       const doneArr = Array.from({ length: meta.count }, (_, i) => !!(existing && Array.isArray(existing.sets) && existing.sets[i]));
-      return { w: weight, sets: doneArr, count: meta.count, isStrength: meta.isStrength, lastW: savedLastW };
+      return { w: weight, sets: doneArr, count: meta.count, targetCount: meta.targetCount, isStrength: meta.isStrength, lastW: savedLastW };
     }
 
     function setExerciseEntry(logKey, exName, entry) {
       if (!state.workoutSets) state.workoutSets = {};
       if (!state.workoutSets[logKey]) state.workoutSets[logKey] = {};
-      state.workoutSets[logKey][exName] = { w: entry.w, sets: entry.sets, isStrength: entry.isStrength };
+      state.workoutSets[logKey][exName] = { w: entry.w, sets: entry.sets, targetCount: entry.targetCount, isStrength: entry.isStrength };
       if (entry.isStrength && typeof entry.w === 'number' && entry.w > 0) {
         if (!state.lastWeights) state.lastWeights = {};
         state.lastWeights[exName] = entry.w;
@@ -2883,7 +2889,9 @@
           if (doneCount === 0) return;
           if (info.isStrength) {
             const wStr = info.w > 0 ? `${info.w}kg` : '自重';
-            parts.push(`${exName} ${wStr} (${doneCount}/${info.sets.length}组)`);
+            const tgt = info.targetCount || Math.min(3, info.sets.length);
+            const setTag = doneCount > tgt ? `${doneCount}组·加练` : `${doneCount}/${tgt}组`;
+            parts.push(`${exName} ${wStr} (${setTag})`);
           } else {
             parts.push(`${exName} ✓`);
           }
@@ -2992,7 +3000,8 @@
             <div class="exercise-list">
               ${t.exercises.map((ex, exIdx) => {
                 const entry = getExerciseEntry(logKey, ex);
-                const allDone = entry.sets.every(Boolean);
+                const doneCount = entry.sets.filter(Boolean).length;
+                const allDone = doneCount >= entry.targetCount;
                 const ctrlHtml = entry.isStrength ? `
                   <div class="ex-ctrl-row">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -3005,11 +3014,11 @@
                       ${entry.lastW ? `<span class="last-wt-hint">上次 ${entry.lastW}kg</span>` : '<span class="last-wt-hint">点 + 设配重</span>'}
                     </div>
                     <div class="set-pills">
-                      ${entry.sets.map((done, sIdx) => `
-                        <button type="button" class="set-pill ${done ? 'done' : ''}" data-set-ex="${exIdx}" data-set-idx="${sIdx}">
-                          ${done ? `✓${sIdx + 1}` : `第${sIdx + 1}组`}
-                        </button>
-                      `).join('')}
+                      ${entry.sets.map((done, sIdx) => {
+                        const isBonus = sIdx >= entry.targetCount;
+                        const label = done ? `✓${sIdx + 1}` : (isBonus ? `加${sIdx + 1}` : `第${sIdx + 1}组`);
+                        return `<button type="button" class="set-pill ${isBonus ? 'bonus' : ''} ${done ? 'done' : ''}" data-set-ex="${exIdx}" data-set-idx="${sIdx}">${label}</button>`;
+                      }).join('')}
                     </div>
                   </div>
                 ` : `
@@ -3206,9 +3215,12 @@
           entry.sets[sIdx] = !entry.sets[sIdx];
           setExerciseEntry(logKey, ex.name, entry);
           persistState(true);
-          const allExDone = curFitTask.exercises.every(item => getExerciseEntry(logKey, item).sets.every(Boolean));
-          if (allExDone && entry.sets[sIdx]) {
-            showToast('🎉 今日全部训练组数已完成！记得点左上角大勾打卡');
+          const allExDone = curFitTask.exercises.every(item => {
+            const it = getExerciseEntry(logKey, item);
+            return it.sets.filter(Boolean).length >= it.targetCount;
+          });
+          if (allExDone && entry.sets[sIdx] && sIdx < entry.targetCount) {
+            showToast('🎉 今日目标组数已全部达标！想加练可继续点虚线加练组');
           }
           renderTodayView();
         }));
