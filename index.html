@@ -377,13 +377,21 @@
     }
     .exercise-row {
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.16s ease, opacity 0.16s ease;
+    }
+    .exercise-row:last-child { border-bottom: none; }
+    .exercise-row.ex-all-done { background: var(--fit-soft); }
+    .exercise-row.ex-all-done .ex-name { text-decoration: line-through; color: var(--muted); }
+    .ex-top {
+      display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 11px;
-      border-bottom: 1px solid var(--border);
     }
-    .exercise-row:last-child { border-bottom: none; }
     .ex-left { min-width: 0; }
     .ex-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ex-name { font-size: 13px; font-weight: 600; color: var(--text); }
@@ -400,6 +408,97 @@
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
+    .fit-rest-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .ex-ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .wt-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .wt-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+    .wt-btn:active { transform: scale(0.92); background: var(--border); }
+    .wt-input {
+      width: 50px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+    .wt-input::-webkit-outer-spin-button,
+    .wt-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .wt-unit { font-size: 11px; color: var(--muted); padding-right: 4px; font-weight: 600; }
+    .set-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .set-pill {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .set-pill:active { transform: scale(0.93); }
+    .set-pill.done {
+      background: var(--fit-color);
+      border-color: var(--fit-color);
+      color: #ffffff;
+    }
+    .last-wt-hint { font-size: 11px; color: var(--muted); }
 
     /* Workout Weight/Pace Quick Note */
     .log-box {
@@ -589,6 +688,52 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
+
+    /* Speaking Blocks Modal */
+    .speak-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-2);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .speak-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .speak-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .speak-roadmap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .road-step {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--ielts-soft);
+      color: var(--ielts-color);
+    }
+    .speak-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .speak-line {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .speak-en { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.45; }
+    .speak-zh { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .hint-drawer {
       border: 1px solid var(--border);
@@ -843,9 +988,12 @@
       .exercise-row { padding: 10px 10px; }
       .ex-name { font-size: 13.5px; }
       /* 16px prevents iOS Safari automatic zoom on input/select focus */
-      .log-input, .ielts-textarea, .vocab-search-input, .field input, .field select {
+      .log-input, .ielts-textarea, .vocab-search-input, .wt-input, .field input, .field select {
         font-size: 16px !important;
       }
+      .wt-btn { width: 34px; height: 34px; }
+      .wt-input { width: 54px; height: 32px; }
+      .set-pill { min-width: 38px; height: 36px; }
       .log-input, .vocab-search-input, .field input, .field select {
         height: 42px;
       }
@@ -873,7 +1021,7 @@
         <div class="brand-row">
           <h1>2027 成长看板</h1>
           <span id="phaseChip" class="phase-chip">L1 · 第 1 周</span>
-          <span class="phase-chip" style="opacity:0.7;">v12</span>
+          <span class="phase-chip" style="opacity:0.7;">v15</span>
         </div>
         <div id="topSubtext" class="brand-sub">推拉腿系统分化 · 日新海外就业实战版</div>
       </div>
@@ -1045,11 +1193,12 @@
         </ol>
       </div>
       <div class="guide-card">
-        <h3>健身房新手不社恐与选重法则</h3>
+        <h3>健身房新手不社恐、选重与补剂速查</h3>
         <ul>
-          <li><strong>怎么选初始重量</strong>：插最轻的 2~3 片试做 15 下，做到第 15 下微累、但还能咬牙再做 3~4 下，就是第一周最标准配重。</li>
-          <li><strong>为什么选「推 / 拉 / 腿」</strong>：每天目标部位极其明确，又不像老手五分化那样一次炸 20 组导致痛到劝退，是全球最公认高效的系统分化。</li>
-          <li><strong>遇到私教推销</strong>：微笑说「先自己按计划练一个月适应一下，有需要再找您」，守住出国攒钱预算。</li>
+          <li><strong>零打字记录法</strong>：每个动作下方直接点 <code>− / +</code> 调重量（下次自动记住上次配重！），做完一组点亮 <code>1 2 3</code> 即可云端存档。</li>
+          <li><strong>怎么选初始重量</strong>：插轻配重试做 15 下，第 15 下微累但还能再咬牙做 3~4 下就是第一周最标准重量。</li>
+          <li><strong>蛋白粉 &amp; 肌酸（68kg）</strong>：肌酸<strong>每天固定 5g</strong>（休息日也喝，不用冲击期，全天喝水 ≥ 2.2L）；分离乳清训练日练后 <strong>1 勺</strong>（常温水冲，忌开水），休息日看饭菜补 0~1 勺。</li>
+          <li><strong>遇到私教推销</strong>：微笑说「先自己按计划练一个月适应一下，有需要再找您」，守住预算。</li>
         </ul>
       </div>
       <div class="guide-card">
@@ -1076,8 +1225,9 @@
           <li><strong>专攻两大盲区</strong>：① GitHub README / Issue / PR / 报错 / AI 工程词；② 新加坡/日本英文团队开会、沟通与面试高频短语。</li>
           <li><strong>通用口语搭配</strong>：若想补日常聊天词，在「墨墨/不背单词」选 <strong>Oxford 3000</strong> 或 <strong>雅思核心词</strong> 即可。</li>
         </ul>
-        <div style="margin-top:10px;">
-          <button type="button" id="openVocabFromGuideBtn" class="btn primary">打开 160 词闪卡词库（支持搜索 &amp; 自测）</button>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="openVocabFromGuideBtn" class="btn primary">打开 160 词闪卡词库</button>
+          <button type="button" id="openSpeakingFromGuideBtn" class="btn">🗣️ 打开口语短句积木卡</button>
         </div>
       </div>
       <div class="guide-card">
@@ -1158,6 +1308,28 @@
         <button id="importBtn" class="btn">导入 JSON</button>
         <input id="importFile" type="file" accept=".json" class="hidden" />
       </div>
+    </div>
+  </div>
+
+  <!-- 口语开口积木弹窗（治好散装单词与阅读理解病：10词短句 + 4步路标 + 慢速跟读） -->
+  <div id="speakingModal" class="modal-mask hidden">
+    <div class="modal-box vocab-modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <h3>🗣️ 口语开口积木卡（专治张嘴卡壳）</h3>
+        <button id="closeSpeakingModal" class="btn sm">关闭</button>
+      </div>
+      <div class="note-box">
+        <strong>治好「散装单词」的 3 条铁律：</strong><br>
+        1. <strong>绝对不造长难句</strong>：忘掉考研阅读理解！每句只说 <strong>6–10 个词</strong>的简单短句，用 <code>And / So / Right now</code> 串起来；<br>
+        2. <strong>先记 4 个中文路标，不背死稿</strong>：知道下一句要讲什么，嘴才不会断片；<br>
+        3. <strong>三遍脱稿法</strong>：第 1 遍点 🔊 跟读 3 次 → 第 2 遍点「👁 只留中文路标」看着中文硬说录音 → 第 3 遍回听改掉最卡的那 1 句重录！
+      </div>
+      <div class="vocab-search-row">
+        <button type="button" id="speakMaskBtn" class="btn sm">👁 只留中文路标（脱稿自测）</button>
+        <button type="button" id="stopSpeakAudioBtn" class="btn sm">⏹ 停止朗读</button>
+      </div>
+      <div id="speakingListBox" class="vocab-list"></div>
     </div>
   </div>
 
@@ -2041,89 +2213,127 @@
         }
       },
       w5_6: {
-        1: { time: '09:00 – 11:00', title: '【2小时】HTTP 请求 + .env 安全读取 API Key', steps: ['装 openai 与 python-dotenv，把 Key 写进本地 .env（并先加入 .gitignore）', '发第一个对话请求，让终端打印大模型回复'], hint: { start: '新建项目 ai-essay-coach，建好 .venv 后 pip install openai python-dotenv。', lines: ['用 load_dotenv() 加载 .env，os.getenv("LLM_API_KEY") 读秘钥', '调用 client.chat.completions.create(...) 打印回复'], snippet: 'from dotenv import load_dotenv\nload_dotenv()\napi_key = os.getenv("LLM_API_KEY")', pitfall: '避坑：先写 .gitignore 忽略 .env 再创建 .env，严防误传 GitHub！' }, checks: ['终端成功打印大模型返回的第一句文字', 'git status 确认 .env 已被忽略不会提交'] },
-        2: { time: '09:00 – 11:15', title: '【2.2小时】开发「雅思作文逐句批改脚本」', steps: ['读入本地 essay.txt，写 System Prompt 要求只挑语法与中式表达', '将批改结果自动存为 Markdown 修改报告'], hint: { start: 'System Prompt 写明角色、禁止代写全文、要求逐句列出原句与修改建议。', lines: ['读取 essay.txt → 调 API → 写入 review.md'], snippet: 'messages=[{"role": "system", "content": prompt}, {"role": "user", "content": essay}]', pitfall: '避坑：直接拿自己写完的一小段雅思练习当 essay.txt 实测！' }, checks: ['运行脚本 10 秒内生成清晰 Markdown 修改建议', '输出能精准挑出中式英语和语法毛病'] },
-        3: { time: '09:00 – 11:15', title: '【2.2小时】Pydantic 结构化 JSON 强校验与重试', steps: ['定义 Pydantic BaseModel（含 score、grammar_errors、chinglish_fixes）', '解析返回 JSON，若格式异常自动重试 1 次'], hint: { start: 'pip install pydantic，开启 response_format={"type": "json_object"}。', lines: ['用 EssayReview.model_validate_json(content) 强校验字段'], snippet: 'class EssayReview(BaseModel):\n    score: float\n    issues: list[str]', pitfall: '避坑：大模型偶尔在 JSON 外套 ```json 代码块，记得用官方 JSON Mode 或清洗首尾！' }, checks: ['能直接用 review.score / review.issues 访问强类型字段', '故意构造一段坏 JSON 验证自动重试兜底生效'] },
+        1: { time: '09:00 – 11:00', title: '【2小时】HTTP 请求 + .env 安全读取 API Key', steps: ['装 openai 与 python-dotenv，把 Key 写进本地 .env（并先加入 .gitignore）', '发第一个对话请求，让终端打印大模型回复'], hint: { start: '新建项目 ai-english-coach，建好 .venv 后 pip install openai python-dotenv。', lines: ['用 load_dotenv() 加载 .env，os.getenv("LLM_API_KEY") 读秘钥', '调用 client.chat.completions.create(...) 打印回复'], snippet: 'from dotenv import load_dotenv\nload_dotenv()\napi_key = os.getenv("LLM_API_KEY")', pitfall: '避坑：先写 .gitignore 忽略 .env 再创建 .env，严防误传 GitHub！' }, checks: ['终端成功打印大模型返回的第一句文字', 'git status 确认 .env 已被忽略不会提交'] },
+        2: { time: '09:00 – 11:15', title: '【2.2小时】开发「职场英文邮件与面试口述 AI 润色脚本」', steps: ['读入本地 draft.txt（你写的英文邮件或面试稿），写 System Prompt 要求只挑语法与中式表达', '将批改结果自动存为 Markdown 修改报告'], hint: { start: 'System Prompt 写明角色（日新外企英语教练）、禁止代写全文、要求逐句列出原句与更地道的短句改写。', lines: ['读取 draft.txt → 调 API → 写入 review.md'], snippet: 'messages=[{"role": "system", "content": prompt}, {"role": "user", "content": draft}]', pitfall: '避坑：直接拿自己写完的一封职场英文邮件当 draft.txt 实测，学编程和练英语一举两得！' }, checks: ['运行脚本 10 秒内生成清晰 Markdown 修改建议', '输出能精准挑出中式英语和语法毛病'] },
+        3: { time: '09:00 – 11:15', title: '【2.2小时】Pydantic 结构化 JSON 强校验与重试', steps: ['定义 Pydantic BaseModel（含 score、grammar_errors、chinglish_fixes）', '解析返回 JSON，若格式异常自动重试 1 次'], hint: { start: 'pip install pydantic，开启 response_format={"type": "json_object"}。', lines: ['用 TextReview.model_validate_json(content) 强校验字段'], snippet: 'class TextReview(BaseModel):\n    score: float\n    issues: list[str]', pitfall: '避坑：大模型偶尔在 JSON 外套 ```json 代码块，记得用官方 JSON Mode 或清洗首尾！' }, checks: ['能直接用 review.score / review.issues 访问强类型字段', '故意构造一段坏 JSON 验证自动重试兜底生效'] },
         4: { time: '09:00 – 11:00', title: '【2小时】asyncio 异步并发实战（对应 OS 协程）', steps: ['用 AsyncOpenAI + asyncio.gather 并发批改 3 段文字', '打印同步串行和异步并发的实际耗时对比'], hint: { start: 'def 改 async def，调用前加 await，入口用 asyncio.run(main())。', lines: ['results = await asyncio.gather(task1, task2, task3)'], snippet: 'results = await asyncio.gather(*tasks)', pitfall: '避坑：异步函数内别用阻塞式 time.sleep，要改用 await asyncio.sleep！' }, checks: ['3 段并发耗时接近单段耗时，比串行快 2 倍以上', '能结合 408 OS 解释 IO 密集型为何适合协程'] },
         5: { time: '09:00 – 11:00', title: '【2小时】logging 日志与 Token 成本统计', steps: ['用标准库 logging 替代零散 print，记录耗时与 response.usage Token 消耗'], hint: { start: '从 resp.usage 读取 prompt_tokens 和 completion_tokens。', lines: ['按单价估算本次花了几分钱并写入 app.log'], snippet: 'logging.info("in=%d out=%d", usage.prompt_tokens, usage.completion_tokens)', pitfall: '避坑：日志里绝不打印 API Key！' }, checks: ['每次调用精确记录耗时和 Token 成本', '日志文件格式清晰可读'] },
-        6: { time: '09:00 – 11:00', title: '【2小时】1 道力扣中等题 + 推送项目上 GitHub', steps: ['完成 1 道滑动窗口/BFS 力扣题', '整理 ai-essay-coach 推送上 GitHub 并附 .env.example'], hint: { start: '提交 .env.example（只写占位符）方便别人运行，推送前 git status 确认无 .env！', lines: ['git status && git push'], snippet: 'LLM_API_KEY=your_key_here', pitfall: '避坑：如误传真实 Key 需立刻去官网作废重生成。' }, checks: ['力扣 Accepted', 'GitHub 仓库零秘钥泄露、文档清晰'] },
+        6: { time: '09:00 – 11:00', title: '【2小时】1 道力扣中等题 + 推送项目上 GitHub', steps: ['完成 1 道滑动窗口/BFS 力扣题', '整理 ai-english-coach 推送上 GitHub 并附 .env.example'], hint: { start: '提交 .env.example（只写占位符）方便别人运行，推送前 git status 确认无 .env！', lines: ['git status && git push'], snippet: 'LLM_API_KEY=your_key_here', pitfall: '避坑：如误传真实 Key 需立刻去官网作废重生成。' }, checks: ['力扣 Accepted', 'GitHub 仓库零秘钥泄露、文档清晰'] },
         7: { time: '休息日', title: '周日休整 + 泛读 1 篇英文官方 API 文档', steps: ['养成看一手英文技术文档习惯'], checks: ['轻松充电'] }
       },
       w7_8: {
-        1: { time: '09:00 – 11:30', title: '【2.5小时】FastAPI 起步与 Swagger /docs 测试', steps: ['pip install fastapi uvicorn，把批改逻辑包装成 POST /reviews 与 GET /health 接口'], hint: { start: '终端跑 uvicorn main:app --reload 启动热重载服务，访问 http://127.0.0.1:8000/docs。', lines: ['直接用 Pydantic 模型当参数，FastAPI 自动做校验并生成交互文档'], snippet: '@app.post("/reviews")\nasync def create_review(req: EssayRequest): ...', pitfall: '避坑：端口被占可加 --port 8001。' }, checks: ['在 /docs 提交英文返回 200 结构化 JSON', '提交空文本自动返回 422 校验错误'] },
-        2: { time: '09:00 – 11:30', title: '【2.5小时】SQLite 数据库建表与历史查询', steps: ['建 reviews 表存原文、批改 JSON 与时间，实现 GET /reviews 查历史'], hint: { start: 'Python 自带 sqlite3 库无需额外装数据库软件！', lines: ['用 (?, ?) 参数化插入防 SQL 注入，别忘 conn.commit()'], snippet: 'cur.execute("INSERT INTO reviews (essay, result) VALUES (?, ?)", (essay, data))', pitfall: '避坑：漏写 conn.commit() 会导致重启后数据全部消失！' }, checks: ['重启 uvicorn 后 GET /reviews 仍能查出历史记录', '能讲清 SQL 占位符如何防注入'] },
+        1: { time: '09:00 – 11:30', title: '【2.5小时】FastAPI 起步与 Swagger /docs 测试', steps: ['pip install fastapi uvicorn，把英文润色逻辑包装成 POST /reviews 与 GET /health 接口'], hint: { start: '终端跑 uvicorn main:app --reload 启动热重载服务，访问 http://127.0.0.1:8000/docs。', lines: ['直接用 Pydantic 模型当参数，FastAPI 自动做校验并生成交互文档'], snippet: '@app.post("/reviews")\nasync def create_review(req: ReviewRequest): ...', pitfall: '避坑：端口被占可加 --port 8001。' }, checks: ['在 /docs 提交英文返回 200 结构化 JSON', '提交空文本自动返回 422 校验错误'] },
+        2: { time: '09:00 – 11:30', title: '【2.5小时】SQLite 数据库建表与历史查询', steps: ['建 reviews 表存原文、批改 JSON 与时间，实现 GET /reviews 查历史'], hint: { start: 'Python 自带 sqlite3 库无需额外装数据库软件！', lines: ['用 (?, ?) 参数化插入防 SQL 注入，别忘 conn.commit()'], snippet: 'cur.execute("INSERT INTO reviews (text, result) VALUES (?, ?)", (text, data))', pitfall: '避坑：漏写 conn.commit() 会导致重启后数据全部消失！' }, checks: ['重启 uvicorn 后 GET /reviews 仍能查出历史记录', '能讲清 SQL 占位符如何防注入'] },
         3: { time: '09:00 – 11:30', title: '【2.5小时】SSE 流式输出（打字机效果原理）', steps: ['实现 POST /chat/stream，使用 StreamingResponse(media_type="text/event-stream")'], hint: { start: '调用大模型开 stream=True，配合 yield f"data: {delta}\\n\\n" 实时吐字。', lines: ['终端用 curl -N 测试观察逐字吐出'], snippet: 'return StreamingResponse(gen(), media_type="text/event-stream")', pitfall: '避坑：SSE 每条消息结尾必须是两个换行 \\n\\n！' }, checks: ['curl -N 看到字一个个实时流式返回', '能结合 408 计网讲清 SSE 与普通 HTTP 短连接区别'] },
         4: { time: '09:00 – 11:30', title: '【2.5小时】Dockerfile 容器化一键打包', steps: ['写 Dockerfile 与 docker-compose.yml 打包 FastAPI 应用并挂载 SQLite 数据卷'], hint: { start: '基于 python:3.11-slim，先 COPY requirements.txt 再 COPY 代码利用构建缓存。', lines: ['容器内 uvicorn 必须绑 --host 0.0.0.0'], snippet: 'CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]', pitfall: '避坑：绑 127.0.0.1 宿主机浏览器会访问不到容器内端口！' }, checks: ['docker build 运行成功且宿主机正常打开 /docs', '重启容器后数据库记录仍在'] },
-        5: { time: '09:00 – 11:15', title: '【2.2小时】后端 TestClient 自动化接口测试', steps: ['用 FastAPI TestClient + pytest 写 5 个接口测试（Mock 大模型避免跑测试花钱）'], hint: { start: '用 monkeypatch 替换真实 API 调用，0.5 秒跑完且零费用。', lines: ['测 /health==200、空作文==422、正常入库与历史查询'], snippet: 'client = TestClient(app)\nassert client.get("/health").status_code == 200', pitfall: '避坑：测试用临时数据库，不要污染正式库！' }, checks: ['pytest 5 passed 全绿通过且 0 API 费用'] },
-        6: { time: '09:00 – 11:15', title: '【2.2小时】1 道力扣题 + 联调单页前端演示', steps: ['做 1 道 DP/图题；做一个极简 HTML 页面联调你的 FastAPI 流式接口并录 1 分钟演示'], hint: { start: '后端记得加 CORSMiddleware 允许浏览器跨域访问！', lines: ['在网页输入作文 → 实时流式出批改 → 刷新历史可见'], snippet: 'app.add_middleware(CORSMiddleware, allow_origins=["*"])', pitfall: '避坑：浏览器控制台报 CORS error 就是没开跨域中间件。' }, checks: ['完整走通前后端联调并录好 1 分钟演示视频', '拥有人生第一个全链路 AI 后端代表作！'] },
-        7: { time: '休息日', title: '周日休整 + 更新中英文简历与 GitHub', steps: ['把刚完成的全链路项目写进简历'], checks: ['充好电迎战第 3 个月'] }
+        5: { time: '09:00 – 11:15', title: '【2.2小时】后端 TestClient 自动化接口测试', steps: ['用 FastAPI TestClient + pytest 写 5 个接口测试（Mock 大模型避免跑测试花钱）'], hint: { start: '用 monkeypatch 替换真实 API 调用，0.5 秒跑完且零费用。', lines: ['测 /health==200、空文本==422、正常入库与历史查询'], snippet: 'client = TestClient(app)\nassert client.get("/health").status_code == 200', pitfall: '避坑：测试用临时数据库，不要污染正式库！' }, checks: ['pytest 5 passed 全绿通过且 0 API 费用', '故意改坏一个状态码验证测试能精准亮红拦截'] },
+        6: { time: '09:00 – 11:15', title: '【2.2小时】1 道力扣题 + 联调单页前端演示', steps: ['做 1 道 DP/图题；做一个极简 HTML 页面联调你的 FastAPI 流式接口并录 1 分钟演示'], hint: { start: '后端记得加 CORSMiddleware 允许浏览器跨域访问！', lines: ['在网页输入英文邮件/自我介绍 → 实时流式出润色建议 → 刷新历史可见'], snippet: 'app.add_middleware(CORSMiddleware, allow_origins=["*"])', pitfall: '避坑：浏览器控制台报 CORS error 就是没开跨域中间件。' }, checks: ['完整走通前后端联调并录好 1 分钟演示视频', '拥有人生第一个全链路 AI 后端代表作！'] },
+        7: { time: '休息日', title: '周日休整 + 更新中英文简历与 GitHub', steps: ['把刚完成的全链路项目写进中英文简历'], checks: ['充好电迎战第 3 个月'] }
       },
       w9_12: {
         1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Transformer 直觉 + RAG 文档切分', steps: ['看 Karpathy 英文公开课，对长 PDF（如 HR 员工手册）做重叠切分并入向量库'], hint: { start: '每个切块保留 metadata: {"page": 页码, "source": 文件名} 方便后续溯源引用。', lines: ['chunk_size 设 400~600 字符、overlap 80 字符，打印前 5 块肉眼检查'], snippet: 'chunks.append({"text": chunk, "page": page_num})', pitfall: '避坑：不要瞎调参，先亲眼看看切出来的段落是不是把一句话截断了！' }, checks: ['提问冷门条款时精准召回前 3 段原文', '能用大白话讲清大模型幻觉原因'] },
         2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】BM25 + 向量混合检索与 Rerank', steps: ['合并关键词检索（rank_bm25）与向量检索（RRF 融合），回答附原文页码引用'], hint: { start: '中文 BM25 记得先用 jieba 分词，纯向量对编号/专有名词弱，BM25 正好补齐！', lines: ['分别取 Top10 → RRF 融合 → Rerank 取 Top3 喂给大模型'], snippet: 'rrf_score += 1.0 / (60 + rank)', pitfall: '避坑：文档里没写的知识，Prompt 要明确要求拒答「未提及」而非瞎编！' }, checks: ['精确编号/条款查询明显优于纯向量', '每条回答标清页码，无依据时诚实拒答'] },
         3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】搭建 20 题 AI 量化评测集（Evaluation）', steps: ['手写 20 道覆盖事实/跨段/拒答测试题，脚本对比纯向量 vs 混合检索命中率与延迟'], hint: { start: '这是区分玩具 Demo 和工业级 AI 工程师的核心分水岭！', lines: ['统计 Hit@3 检索命中率与 LLM-as-a-Judge 忠实度得分'], snippet: 'hit_rate = hits / len(eval_set)', pitfall: '避坑：务必放 3~4 道文档里压根没写的问题，专测防幻觉能力！' }, checks: ['产出真实量化对比表（如 Hit@3 从 65% 提至 90%）', '把数据表格放进 GitHub README 与简历'] },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + 408 高频工程面经', steps: ['结合项目复习 TCP/HTTP、进程线程协程、数据库索引与缓存'], checks: ['能结合项目流利讲清 5 个高频底层原理'] },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】春招投递实战与简历迭代', steps: ['投递 AI 应用开发、Python 后端与外企/出海初级岗'], checks: ['简历定稿并建立投递与面经复盘表'] },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】RAG 收尾与英文 README 完善', steps: ['补齐架构图、评测表与一键运行说明推上 GitHub'], checks: ['陌生人照文档一键可复现'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + 408 高频工程面经', steps: ['结合项目复习 TCP/HTTP、进程线程协程、数据库索引与缓存'], hint: { start: '别死背八股文！每复习 1 个 408 概念，强迫自己用「我项目里哪用到了它」举 1 个实例。', lines: ['例：SSE 流式输出 ↔ HTTP 长连接；asyncio 并发批改 ↔ 协程 I/O 多路复用；SQLite 查历史 ↔ B+ 树索引'], snippet: '概念 → 解决什么痛点 → 我在项目里的实测效果', pitfall: '避坑：面试官最怕背书，把 408 和你写过的代码挂钩，立刻加分！' }, checks: ['力扣 1 题 Accepted', '能结合自己项目流利讲清 5 个高频底层原理'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】春招投递实战与简历迭代', steps: ['投递 AI 应用开发、Python 后端与有新加坡/日本分部的出海/外企初级岗'], hint: { start: '简历每条项目必须用「做了什么 + 用什么技术 + 量化结果」三段式，参考词库第 8 组简历强动词！', lines: ['建一张表格记录：公司 / 岗位 / 投递日期 / 面试问题 / 复盘缺口', '每次面完立刻记下被问住的 2 个问题，当周补齐'], snippet: 'Optimized hybrid RAG chunking, raising Hit@3 from 65% to 90%.', pitfall: '避坑：千万别等「完全准备好」才投！前 5 场面试本身就是最好的免费陪练。' }, checks: ['完成中英文简历定稿并至少投出 10 份目标岗位', '建立清晰的投递与面经复盘追踪表'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】RAG 收尾与英文 README 完善', steps: ['补齐架构图、20 题评测对比表与 Docker 一键运行命令推上 GitHub'], hint: { start: '站在日本/新加坡面试官点进你 GitHub 的前 30 秒视角：一眼看到架构图 + 评测表 + Quick Start！', lines: ['包含：Architecture / Eval Results Table / Quick Start / Tech Stack'], snippet: 'docker compose up --build', pitfall: '避坑：另找一个干净文件夹 git clone 自己仓库从头跑一遍，确认不会报错！' }, checks: ['GitHub 仓库首页含英文说明、架构图与量化评测表', '克隆到新目录照 README 一步不差跑通'] },
         7: { time: '休息日', title: '周日完全休息与复盘', steps: ['保持长期巡航不透支'], checks: ['状态稳健'] }
       },
       w13_16: {
         1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】纯 Python 手写 ReAct Agent 核心循环', steps: ['不引黑盒框架，用原生 while step < 6 + Tool Calling 让模型自主查库/算数据'], hint: { start: '把 2~3 个普通 Python 函数写成 tools schema 传给大模型，循环执行 tool_calls 拼回 messages！', lines: ['打印每步 Thought → Action → Observation 日志'], snippet: 'if msg.tool_calls:\n    res = run_tool(call.name, call.arguments)\n    messages.append({"role": "tool", "tool_call_id": call.id, "content": res})', pitfall: '避坑：一定要加 max_steps 上限防死循环烧光 API 余额！' }, checks: ['复合两步问题时 Agent 能自动连续调 2 个工具给出正解', '彻底看透市面上所有 Agent 框架底层循环'] },
-        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Agent 上下文裁剪与长期记忆', steps: ['滑动窗口总结旧对话控 Token，把关键偏好持久化进 SQLite'], checks: ['20 轮长对话 Token 成本可控且不遗忘第 1 轮关键约束'] },
-        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】MCP (Model Context Protocol) 实战', steps: ['按官方 Python MCP SDK 写标准 MCP Server 安全暴露只读查询工具'], checks: ['成功接入客户端调用自定义 MCP 工具且对写/删严格拦截'] },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】LangGraph 状态机与人工审批节点', steps: ['高风险操作前设计 Human-in-the-Loop 暂停等待人工确认并支持断点恢复'], checks: ['人类未确认前高风险动作绝不执行'] },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + AI Coding 审查协作', steps: ['借 AI 提速写测试与重构，严格自己 Review 每一行变更'], checks: ['能指出 AI 生成代码的 2 处边界隐患并修复'] },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】春招模拟面试与系统架构画图', steps: ['画图讲清并发限流、超时重试与 Agent 容错策略'], checks: ['逻辑严密、能接住追问'] },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】Agent 上下文裁剪与长期记忆', steps: ['滑动窗口总结旧对话控 Token，把关键偏好持久化进 SQLite'], hint: { start: '当 messages 超过 10 轮，把最早 6 轮压缩成 1 条 summary 存进系统上下文，再把用户偏好落盘 SQLite！', lines: ['打印裁剪前后的总 Token 数对比', '重启程序测试第 1 轮交代的偏好是否依然生效'], snippet: 'if len(messages) > 12:\n    summary = summarize(messages[:6])\n    messages = [system_msg, summary] + messages[6:]', pitfall: '避坑：裁剪时别把成对的 assistant(tool_calls) 和 tool(result) 截成两半，否则 API 会报 400 错误！' }, checks: ['20 轮长对话 Token 成本平稳不爆炸', '重启后仍能准确记住第 1 轮关键约束'] },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】MCP (Model Context Protocol) 实战', steps: ['按官方 Python MCP SDK 写标准 MCP Server 安全暴露只读查询工具'], hint: { start: 'pip install mcp，用 @mcp.tool() 注册 2 个只读查询工具，明确拒绝 DROP / DELETE / UPDATE 语句！', lines: ['写白名单校验：只允许 SELECT 开头查询，写操作直接抛权限拒绝'], snippet: '@mcp.tool()\ndef query_jobs(keyword: str) -> str:\n    # 仅允许参数化只读查询', pitfall: '避坑：MCP Server 走 stdio 通信时，调试日志别直接 print() 到标准输出，要写到 sys.stderr！' }, checks: ['成功接入客户端调用自定义 MCP 工具返回正确结果', '测试传入 DELETE/写操作被严格拦截并记日志'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】LangGraph 状态机与人工审批节点', steps: ['高风险操作前设计 Human-in-the-Loop 暂停等待人工确认并支持断点恢复'], hint: { start: '把 Agent 拆成明确节点：plan → tool_exec → human_approval → finalize，配 SQLite Checkpointer 保存断点！', lines: ['用 interrupt_before 暂停在发邮件/改库等高风险节点', '模拟人工回复 approve / reject 后继续恢复执行'], snippet: 'graph = builder.compile(checkpointer=memory, interrupt_before=["send_email"])', pitfall: '避坑：每个会话必须传独立的 thread_id，不然不同任务的状态会串台！' }, checks: ['人类未确认前高风险动作绝对不会自动执行', '模拟进程中断后重启，能从断点继续跑完'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】1 道力扣题 + AI Coding 审查协作', steps: ['借 AI 提速写测试与重构，严格自己 Review 每一行变更'], hint: { start: '用 git diff 逐行审阅 AI 写的代码：专门盯空值、超时、异常吞没、SQL 注入与硬编码路径这 5 个高频隐患！', lines: ['自己至少亲手改出 2 处 AI 没考虑到的边界测试'], snippet: 'git diff --stat && pytest -v', pitfall: '避坑：面试官会问你代码里每一行为什么这么写，自己看不懂的代码绝不合并！' }, checks: ['力扣 1 题 Accepted', '能指明并修复 AI 生成代码的 2 处真实边界隐患'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】春招模拟面试与系统架构画图', steps: ['用 Mermaid/白板画图讲清并发限流、超时重试与 Agent 容错策略'], hint: { start: '练习回答面试官三大灵魂追问：① 大模型接口超时/限流 429 怎么办？② 输出乱码 JSON 怎么办？③ 怎么控 Token 成本？', lines: ['分别准备好：指数退避重试 + Pydantic 校验降级 + 缓存/模型分级路由'], snippet: 'Client → FastAPI (RateLimit) → Agent Loop (Timeout+Retry) → SQLite/VectorDB', pitfall: '避坑：回答架构题先讲业务目标再讲权衡（trade-off），不要堆砌没用过的中间件名词！' }, checks: ['画出清晰完整的系统架构图', '中英文都能脱稿讲清超时、重试、降级与成本权衡'] },
         7: { time: '休息日', title: '周日完全休息', steps: ['蓄力进入王牌复合项目'], checks: ['放松身心'] }
       },
       w17_24: {
-        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】王牌项目：HR+AI 智能招聘与合规 Agent', steps: ['简历提取 + JD 混合检索 + 面试追问 + 人工复核闭环'], checks: ['完成核心架构与 MVP 端到端跑通', '将本科人资背景转化为独家业务壁垒'] },
-        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】防偏见规则校验与原文证据溯源', steps: ['屏蔽年龄/性别等违规偏见字段，每项评分绑定简历原文'], checks: ['输出高可解释评估报告，契合企业合规与海外审美'] },
-        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】30 条自动化评测与成本优化', steps: ['统计任务成功率、工具误调率与单次 Token 成本'], checks: ['产出专业评测对比表写入简历与 README'] },
-        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】全英文 README、架构图与部署', steps: ['英文文档 + Mermaid 架构图 + 2 分钟英文讲解录屏'], checks: ['成为申海外与投外企/出海岗的王牌名片'] },
-        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】英文技术项目口述（STAR 法则）', steps: ['脱稿 3 分钟用英文讲清核心 Bug 排查与权衡'], checks: ['中英文面试表达同样自信顺畅'] },
-        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】毕业收尾 + Offer 跟进 + 力扣保持', steps: ['稳稳拿到 2027 毕业证并入职开启攒钱与出海倒计时'], checks: ['准备就绪，踏实出海！'] },
-        7: { time: '休息日', title: '周日休整与半年总结', steps: ['回顾半年走来的全部仓库与里程'], checks: ['稳扎稳打'] }
+        1: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】王牌项目：HR+AI 智能招聘与合规 Agent', steps: ['简历结构化提取 + JD 混合检索匹配 + 面试追问生成 + 人工复核闭环'], hint: { start: '把你的本科 HR 背景做成独家杀手锏！别只做泛泛聊天机器人，要做懂岗位胜任力模型和合规边界的垂直 Agent！', lines: ['用 Pydantic 提取候选人技能/年限/证据句 → 与 JD 做混合检索打分 → 关键决定交 HR 人工确认'], snippet: 'class MatchReport(BaseModel):\n    score: int\n    matched_skills: list[str]\n    evidence_quotes: list[str]', pitfall: '避坑：先用 5 份虚构的脱敏测试简历把端到端 MVP 跑通，绝不用真实个人隐私简历！' }, checks: ['完成核心架构与端到端 MVP 跑通', '每一条匹配结论都清晰体现 HR 业务专业度'] },
+        2: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】防偏见规则校验与原文证据溯源', steps: ['屏蔽年龄/性别/婚育等违规偏见字段，每项评分绑定简历原文引证'], hint: { start: '新加坡（TAFEP）和欧美/日本外企极看重 AI 招聘合规与可解释性！这是让海外面试官眼前一亮的最大亮点！', lines: ['在输入模型前用规则/正则做 PII 脱敏（去姓名性别年龄）', '输出强校验：没有原文 quote 佐证的评分项一律标为「信息不足」'], snippet: 'REDACTED_FIELDS = ["age", "gender", "marital_status", "photo"]', pitfall: '避坑：专门写 3 个单元测试验证「注入性别/年龄干扰项时，候选人得分完全一致」！' }, checks: ['偏见敏感字段自动脱敏拦截并通过 pytest 验证', '每项评分 100% 回溯到简历原文句子'] },
+        3: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】30 条自动化评测与成本优化', steps: ['搭建 30 条评测用例统计任务成功率、工具误调率、偏见拦截率与单次 Token 成本'], hint: { start: '对比优化前后的真实指标：例如「简单提取换轻量模型 + 复杂推理用强模型」直接把单次成本砍掉 50%！', lines: ['用脚本自动跑完 30 条用例生成 Markdown 评测报表'], snippet: '| Metric | Baseline | Optimized |\n|---|---|---|\n| Eval Pass Rate | 70% | 93% |', pitfall: '避坑：所有数字必须是你亲自跑出来的真实数据，经得起面试官深挖！' }, checks: ['产出 30 题真实评测脚本与量化前后对比表', '将真实指标更新进简历与项目 README'] },
+        4: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】全英文 README、架构图与演示录屏', steps: ['撰写全英文 README + Mermaid 架构图 + 录制 2 分钟英文功能演示视频'], hint: { start: '英文录屏别怕口音！提前写好 8 句 10 词短句提纲贴屏幕旁，边演示运行边清晰读出来就行！', lines: ['演示顺序：痛点(15s) → 脱敏防偏见实测(30s) → 检索溯源与人工审批(45s) → 评测表(30s)'], snippet: 'Hi, today I will walk you through my HR compliance AI agent...', pitfall: '避坑：确保演示界面和文档里 0 个人真实信息、0 暴露 API Key！' }, checks: ['全英文 README 排版专业、一键 Docker 可运行', '完成 2 分钟流畅清晰的英文演示录屏'] },
+        5: { time: '08:45 – 11:30', title: '【稳定 2.5~3h】英文技术项目口述（STAR 法则）', steps: ['点「🗣️ 口语开口积木」套路 3 & 6，脱稿 3 分钟用英文讲清核心架构、权衡与 Bug 排查'], hint: { start: '还是坚持「短句 + 路标」，千万别背长篇大论！按 Situation → Task → Action → Result 4 个路标自然讲出来！', lines: ['专门练好 1 个真实踩坑故事（如 JSON 校验失败或偏见防护测试）'], snippet: 'Situation: ... Task: ... Action: ... Result: Accuracy jumped from 70% to 93%.', pitfall: '避坑：录音回听检查有没有超过 3 秒的尴尬卡顿，卡壳时直接用救场短句过渡！' }, checks: ['能脱稿用英文 3 分钟清晰讲完王牌项目与 1 个 Bug 排查', '面对追问能自然使用 trade-off / bottleneck 等职场表达'] },
+        6: { time: '09:00 – 11:30', title: '【稳定 2.5h】毕业收尾 + Offer 跟进 + 力扣保持', steps: ['稳稳拿到 2027 毕业证，推进国内出海跳板/日新岗位面试与 Offer 评估'], hint: { start: '收官阶段最忌浮躁：每天保持 1 题力扣手感 + 盯紧论文答辩与目标公司进度！', lines: ['复盘所有面试问题，整理成自己的求职知识库'], snippet: '本科毕业证 + 2个扎实英文 GitHub 工程 + 流畅短句英语面试 = 稳步切入日新赛道', pitfall: '避坑：任何 Offer 先核对真实工作内容、成长空间与海外/外派机会。' }, checks: ['毕业论文与手续零隐患', '求职/面试节奏稳健推进'] },
+        7: { time: '休息日', title: '周日休整与半年总结', steps: ['回顾半年走来的全部仓库、英语录音与健身记录'], checks: ['稳扎稳打，踏实向前'] }
       }
     };
 
     // ================= 3. 职场英语 & 雅思 G 类（日新就业导向 · 听说面试优先） =================
     const IELTS_BY_TIER = {
       L1: {
-        1: { time: '20:00 – 20:35', title: '【35分钟】生活/职场极简精听：G类 Part 1 前 5 题', steps: ['选《剑雅12 G类》或官方样题 Part 1 前 5 题（租房/入职/咨询对话）盲听做题', '逐句复述 2~3 遍 → 红笔圈连读生词 → 脱稿跟读 1 遍'], checks: ['标出 5 题里哪些没听出是因为连读、哪些是因为生词', '合上原文重放这 5 题音频，90% 以上单词能瞬间听懂反应过来'] },
-        2: { time: '20:00 – 20:35', title: '【35分钟】实用短读：G类职场/生活通知 + 1 条日新英文 JD', steps: ['不计时精读 G 类 Section 1 短文（工作须知/通知）并做 4~5 题', '顺带精读 1 条 TokyoDev 或 NodeFlair 的英文岗位要求，记 5 个高频职场表达'], checks: ['在下方速记框记下今天新收的 5 组实用表达/同义替换', '每道错题都能说出原文定位句在哪里'] },
-        3: { time: '20:00 – 20:35', title: '【35分钟】口语 60 秒破冰（英文自我介绍）+ 改写 3 句', steps: ['用下方「口语 60s」计时器录音：介绍自己的专业、为什么转学 Python/AI 与健身', '把今天听/读到的 3 个实用职场句型套用到自己身上改写 3 句'], checks: ['手机里留下 1 条满 45~60 秒、不念逐字稿的真实英文录音', '改写的 3 句话已放进速记框并自查无明显单复数/时态错误'] },
-        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ BBC 6 分钟精听', steps: ['精听周一剩下的 5 题并跟读 1 遍', '点下方「BBC 精听」选 1 期感兴趣话题听 1 遍 + 对文本摘 3 个地道词'], checks: ['整个 Part 1 全部 10 题精听完毕，重听一遍清晰自然', '从 BBC 里摘下 3~5 个开口能直接用上的口语短语'] },
-        5: { time: '20:00 – 20:35', title: '【35分钟】G类职场阅读半篇 + 口语再录 60 秒', steps: ['读完 G 类公司手册/招聘说明短文并记 5 个表达', '选 1 个日常/求职小问题（如「你喜欢独立还是团队工作」）录音 60 秒并回听重录'], checks: ['补齐本周职场表达笔记并顺口读出一遍', '回听录音揪出 1 个最卡顿的地方重新流利录了第 2 遍'] },
-        6: { time: '20:00 – 20:40', title: '【40分钟】职场邮件启蒙：写 1 封 5 句实用英文邮件', steps: ['不写学术大作文！挑一个真实场景（如向 HR 咨询岗位/跟进面试/请教同事）写 5 句清晰英文邮件', '点「复制 AI 批改指令」发给 AI 挑语法和中式表达'], checks: ['亲手把 AI 挑出的中式表达和语法毛病全部重写一遍', '确认称呼、目的、礼貌收尾地道得体，无主谓不一致或漏冠词'] },
+        1: { time: '20:00 – 20:35', title: '【35分钟】生活/职场极简精听：G类 Part 1 前 5 题', steps: ['选《剑雅12 G类》或官方样题 Part 1 前 5 题（租房/入职/咨询对话）盲听做题', '逐句复述 2~3 遍 → 红笔圈连读生词 → 脱稿跟读 1 遍'], hint: { start: '点下方「官方G类样题」或打开手机小站雅思/新东方雅思 Pro 放音频；听不懂别死磕 10 遍，最多听 3 遍就看文本！', lines: ['第 1 遍盲听填答案 → 第 2~3 遍按句子暂停复述 → 对照原文标出连读/生词 → 跟着原声读 1 遍'], snippet: '听不清的 80% 不是生词，而是连读弱读（如 want to → wanna / kind of → kinda）！', pitfall: '避坑：第一周只精听 5 道题，贪多做整套只会焦虑劝退！' }, checks: ['标出 5 题里哪些没听出是因为连读、哪些是因为生词', '合上原文重放这 5 题音频，90% 以上单词能瞬间听懂反应过来'] },
+        2: { time: '20:00 – 20:35', title: '【35分钟】实用短读：G类职场/生活通知 + 1 条日新英文 JD', steps: ['不计时精读 G 类 Section 1 短文（工作须知/通知）并做 4~5 题', '顺带精读 1 条 TokyoDev 或 NodeFlair 的英文岗位要求，记 5 个高频职场表达'], hint: { start: '遇到生词先猜大意别立刻停下来查，读完一小段再点「📖 核心词库」或「剑桥词典」查高频词！', lines: ['只记那些你觉得「我以后读 GitHub 或写简历也会用到」的实用词，冷门词直接放过'], snippet: '题干词 ↔ 原文同义替换（例：requirements ↔ prerequisites / fix ↔ resolve）', pitfall: '避坑：千万别把每个生词都抄满一页纸，精选 5 个真正记住胜过抄 50 个！' }, checks: ['在下方速记框记下今天新收的 5 组实用表达/同义替换', '每道错题都能说出原文定位句在哪里'] },
+        3: {
+          time: '20:00 – 20:35',
+          title: '【35分钟】口语 60 秒破冰（英文自我介绍）+ 改写 3 句',
+          steps: ['先点下方「🗣️ 口语开口积木」看第 1 套【60 秒自我介绍】，点 🔊 慢速跟读 3 遍找语感', '点开「👁 只留中文路标」，只看 4 个中文提示词用 6–10 词短句录音讲满 45~60 秒（禁止造复杂从句！）', '回听录音揪出最卡的 1 句，换成更简单的词重录 1 遍，并在速记框写 3 句自己的短介绍'],
+          hint: {
+            start: '卡壳不是因为词汇少，而是大脑总想造考研阅读理解式的长难句！今天就只准说 6–10 个词的简单短句，说完就停顿换气！',
+            lines: [
+              '路标 1（名字与专业）：Hi, I am [你的名字]. I am a senior majoring in HR.',
+              '路标 2（自学代码亮点）：I am also teaching myself Python and AI.',
+              '路标 3（最近在做什么）：Right now, I am building small Python tools every morning. I also work out at the gym.',
+              '路标 4（未来目标）：In the future, I want to work as a developer in Japan or Singapore.'
+            ],
+            snippet: 'Hi, I am [Name]. I am a senior majoring in HR.\nI am also teaching myself Python and AI.\nRight now, I am building small Python projects.\nIn the future, I want to work in Japan or Singapore.',
+            pitfall: '避坑：一卡壳就想憋高级大词！直接用简单的 work / build / learn / want，老外听着反而清晰又自然！'
+          },
+          checks: ['手机里留下 1 条满 45~60 秒、不念英文逐字稿的真实录音', '整段都是 6–10 词的清晰短句，中间没有为了憋高级词卡死超过 3 秒', '改写的 3 句个人短句已放进速记框并自查无明显单复数/时态错误']
+        },
+        4: { time: '20:00 – 20:35', title: '【35分钟】听力 Part 1 后半（5题）+ BBC 6 分钟精听', steps: ['精听周一剩下的 5 题并跟读 1 遍', '点下方「BBC 精听」选 1 期感兴趣话题听 1 遍 + 对文本摘 3 个地道词'], hint: { start: 'BBC 6 Minute English 自带完整音频和逐字稿，特别适合适应英音和自然语速。', lines: ['听完直接挑 3 个你能用在自己口语里的短语放进速记框'], snippet: '记短语不记孤立单词：如 figure out / make sense / catch up', pitfall: '避坑：不用把 6 分钟全听写，听懂大意 + 摘 3 个好表达就收工！' }, checks: ['整个 Part 1 全部 10 题精听完毕，重听一遍清晰自然', '从 BBC 里摘下 3~5 个开口能直接用上的口语短语'] },
+        5: {
+          time: '20:00 – 20:35',
+          title: '【35分钟】G类职场阅读半篇 + 口语再录 60 秒',
+          steps: ['读完 G 类公司手册/招聘说明短文并记 5 个表达', '点「🗣️ 口语开口积木」选第 2 套（为什么转 AI）或日常小问题，只用短句录音 60 秒并回听重录'],
+          hint: {
+            start: '还是用「4 步路标 + 短句」：先说结论（I like...）→ 1 个原因（Because...）→ 1 个生活例子（For example...）→ 1 句收尾（So...）。',
+            lines: ['别追求一次说完美！第 1 遍磕巴录完，回听找 1 个卡顿点改短，第 2 遍就顺了。'],
+            snippet: 'I prefer working in a small team.\nFirst, we can share ideas quickly.\nFor example, when I hit a bug, a teammate can help me.\nSo teamwork helps me learn faster.',
+            pitfall: '避坑：不要在脑子里先想一整段中文再翻译！直接想最简单的英文主谓宾短句。'
+          },
+          checks: ['补齐本周职场表达笔记并顺口读出一遍', '回听录音揪出 1 个最卡顿的地方重新流利录了第 2 遍']
+        },
+        6: {
+          time: '20:00 – 20:40',
+          title: '【40分钟】职场邮件启蒙：写 1 封 5 句实用英文邮件',
+          steps: ['挑一个真实职场场景（如向 HR 咨询岗位/跟进面试/请教同事）在速记框写 5 句清晰英文邮件', '点「复制 AI 批改指令」发给 AI 挑语法和中式表达并重写'],
+          hint: {
+            start: '国际职场邮件的核心就是「直截了当 + 礼貌 + 短句」，千万别写绕口长句！照下面 5 句骨架套进去即可：',
+            lines: ['① 称呼：Hi [Name],', '② 说明来意：I am writing to ask about the junior Python role.', '③ 1 句介绍自己：I am a 2027 graduate with hands-on Python and AI experience.', '④ 具体问题：Could you let me know if visa sponsorship is available?', '⑤ 礼貌收尾：Thank you for your time. Best regards, [Your Name]'],
+            snippet: 'Hi [Name],\nI am writing to follow up on my application.\nCould you please share any updates on the next step?\nThank you for your time.\nBest regards,\n[Your Name]',
+            pitfall: '避坑：别用 "Dear Sir/Madam, I hope this email finds you well..." 这种过度古板套话，科技公司更喜欢简洁真诚！'
+          },
+          checks: ['亲手把 AI 挑出的中式表达和语法毛病全部重写一遍', '确认称呼、目的、礼貌收尾地道得体，无主谓不一致或漏冠词']
+        },
         7: { time: '20:00 – 20:20', title: '【20分钟】轻松看 15 分钟日本/新加坡英文生活或科技 Vlog', steps: ['带英文字幕看东京/新加坡开发者日常或科技短视频，顺眼复习本周表达'], checks: ['轻松看完 15 分钟，提前感受日本与新加坡职场氛围'] }
       },
       L2: {
-        1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1/2（10题）', steps: ['10 题盲听 → 逐句复述最多 4 遍 → 标出连读弱读 → 脱稿跟读 2 遍'], checks: ['闭眼重听整段对话能流畅反应出绝大部分词句', '整理出今天最容易听漏的 3 个连读或拼写点'] },
-        2: { time: '20:00 – 21:00', title: '【60分钟】G类职场阅读 Section 2 完整篇 + 英文技术文档', steps: ['25 分钟内完成 G 类职场制度/培训说明阅读并整理同义替换', '精读 1 页 Python/GitHub 官方英文文档拆解 2 句长难句'], checks: ['错题全部标清错因', '能顺畅读懂英文技术说明而不逐词翻译'] },
-        3: { time: '20:00 – 20:55', title: '【55分钟】口语 1.5 分钟 + 完整 G 类书信/邮件（Task 1）', steps: ['用 PREP 结构录满 1.5 分钟并重录（聊自己的技能/学习习惯）', '在速记框写 1 封 150 词完整英文邮件（求职咨询/项目沟通/投诉反馈）并 AI 批改'], checks: ['口语不念稿流畅达 1.5 分钟', '英文邮件语气（正式/半正式）准确，逻辑清晰无硬伤'] },
-        4: { time: '20:00 – 20:55', title: '【55分钟】职场独白 Part 2 精听 + 英文开发者博客 300 词', steps: ['精听介绍工作流程/公司设施的 Part 2 并跟读', '读 300 词海外工程博客或 TokyoDev 文章摘录 5 个短语'], checks: ['长独白不走神，能口头复述主旨'] },
-        5: { time: '20:00 – 20:55', title: '【55分钟】G类阅读提速练习 + 连续英文面试快问 3 题', steps: ['完成 1 篇 G 类长文阅读', '连答 3 个外企高频基础问（自我介绍 / 优缺点 / 为什么学 AI）录音自查'], checks: ['阅读错题稳定减少', '3 个面试快问回答自然不背腔'] },
-        6: { time: '20:00 – 21:00', title: '【60分钟】实用观点写作：写 2 段职场/科技看法并重写', steps: ['针对远程办公/AI 效率等话题写 180 词双主体段 → AI 纠中式英语 → 重写 1 遍'], checks: ['中心句明确、有逻辑因果，明显更地道'] },
-        7: { time: '20:00 – 20:30', title: '【30分钟】泛听英文技术播客 + 周表达复盘', steps: ['听 20 分钟英文科技/求职播客，过一遍本周实用句'], checks: ['轻松巩固不透支'] }
+        1: { time: '20:00 – 20:55', title: '【55分钟】听力升级：完整 1 个 Part 1/2（10题）', steps: ['10 题盲听 → 逐句复述最多 4 遍 → 标出连读弱读 → 脱稿跟读 2 遍'], hint: { start: '从本周开始由 5 题升到完整 10 题，重点盯数字、日期、地址、单复数拼写这 4 个最容易丢分的坑！', lines: ['跟读时尽量模仿原声的重音和停顿节奏，顺带练了口语语调'], snippet: '精听四步：盲听做题 → 逐句复述(≤4遍) → 红笔标连读 → 脱稿跟读', pitfall: '避坑：别因为某一句听不清反复倒带 10 次耗光耐心，4 遍没听出就果断看文本标红！' }, checks: ['闭眼重听整段对话能流畅反应出绝大部分词句', '整理出今天最容易听漏的 3 个连读或拼写点'] },
+        2: { time: '20:00 – 21:00', title: '【60分钟】G类职场阅读 Section 2 完整篇 + 英文技术文档', steps: ['25 分钟内完成 G 类职场制度/培训说明阅读并整理同义替换', '精读 1 页 Python/GitHub 官方英文文档（顺便在词库里查生词）'], hint: { start: '先看题目划关键词，回原文扫读定位，不要从第一词逐字默译到尾！', lines: ['遇到 GitHub/Python 术语直接点「📖 核心词库」一搜秒懂并打钩'], snippet: '先扫题目关键词 → 定位段落 → 核对同义替换', pitfall: '避坑：读英文文档时遇到长句只抓「主语 + 动词 + 宾语」，别被修饰语绕晕！' }, checks: ['错题全部标清错因（定位错 / 同义替换没认出 / 粗心）', '能顺畅读懂 1 页 Python 官方文档大意并在词库打钩 5 个新词'] },
+        3: { time: '20:00 – 20:55', title: '【55分钟】口语 1.5 分钟 + 完整 G 类书信/邮件（Task 1）', steps: ['点「🗣️ 口语开口积木」用 PREP 结构（观点-原因-例子-总结）短句录满 1.5 分钟并重录', '在速记框写 1 封 150 词完整英文邮件（求职咨询/项目沟通/反馈）并点「复制 AI 批改指令」精改'], hint: { start: '还是严守「短句原则」！1.5 分钟只需要说出 10~12 句简单短句，每块路标说 3 句就够了！', lines: ['邮件三段骨架：① 开门见山说明背景与目的 → ② 分点写清 2 个核心信息/问题 → ③ 明确下一步行动并礼貌道谢'], snippet: 'PREP 口语路标：\nP(观点) I think...\nR(原因) Because...\nE(例子) For example...\nP(总结) So...', pitfall: '避坑：邮件里用 bullet points 或 First / Second 分点，比挤成一大坨文字专业十倍！' }, checks: ['口语不念英文稿流畅达 1.5 分钟，且全为清晰短句', '英文邮件语气（正式/半正式）准确，AI 批改后已亲手重写一遍'] },
+        4: { time: '20:00 – 20:55', title: '【55分钟】职场独白 Part 2 精听 + 英文开发者博客 300 词', steps: ['精听介绍工作流程/公司设施的 Part 2 并跟读', '读 300 词海外工程博客或 TokyoDev 文章，摘录 5 个实用短语'], hint: { start: '单人独白最容易走神，听之前先花 30 秒把题干里的小标题和空前后词性圈出来！', lines: ['读完博客用 2 句最简单的英文在心里口头总结：「这篇文章讲了什么？」'], snippet: 'This article explains how... / The main takeaway is...', pitfall: '避坑：别挑 3000 词长文给自己加压，只精读其中最干货的 300 词！' }, checks: ['完整听懂 Part 2 独白不走神，能口头复述主旨', '在速记框记下 5 个来自真实技术文章的地道短语'] },
+        5: { time: '20:00 – 20:55', title: '【55分钟】G类阅读提速练习 + 连续英文面试快问 3 题', steps: ['完成 1 篇 G 类长文阅读', '点「🗣️ 口语开口积木」套路 1/2/4，连答 3 个外企高频基础问（自我介绍 / 为什么学 AI / 为什么看日新）录音自查'], hint: { start: '面试快问每题只答 30–45 秒（4–5 句短句），切忌车轱辘话来回绕！', lines: ['如果中间卡壳，立刻顺口接套路 5 的救场句："Let me think for a second..."'], snippet: 'Q1: Tell me about yourself.\nQ2: Why did you switch from HR to AI?\nQ3: Why Japan or Singapore?', pitfall: '避坑：别盯着屏幕背诵！盖住英文只看中文路标，像跟真人聊天一样说出来。' }, checks: ['阅读错题比 L1 阶段稳定减少', '3 个面试快问脱稿录音自然不背腔，无超过 3 秒死卡'] },
+        6: { time: '20:00 – 21:00', title: '【60分钟】实用观点写作：写 2 段职场/科技看法并重写', steps: ['针对远程办公/AI 提效等真实话题，用短句+清晰连接词写 180 词双主体段 → AI 纠中式英语 → 重写 1 遍'], hint: { start: '每段就 4 句话：① 主题句（观点）→ ② 解释原因 → ③ 举 1 个具体例子 → ④ 小结结果！', lines: ['写完先自己查一遍动词时态和名词单复数，再点「复制 AI 批改指令」'], snippet: 'First, AI tools save developers a lot of time.\nFor example, ... As a result, ...', pitfall: '避坑：绝不追求堆砌 GRE 难词，把逻辑链写顺、零低级语法错就能拿高分！' }, checks: ['完成 180 词双主体段，每段主题句清晰有因果', '把 AI 标出的中式表达全部亲手改写一遍'] },
+        7: { time: '20:00 – 20:30', title: '【30分钟】泛听英文技术播客 + 周表达复盘', steps: ['听 20 分钟英文科技/求职播客，打开「📖 核心词库」复习本周打钩和未掌握词'], checks: ['轻松巩固不透支，累计词库掌握数稳步上升'] }
       },
       L3: {
-        1: { time: '19:45 – 21:05', title: '【80分钟】多人讨论精听（Part 3 职场/项目协作口音）', steps: ['重点抓多人讨论里的态度转折、分工与不同意表达，逐句精听跟读'], checks: ['听清会议式多人对话的真实立场和核心结论'] },
-        2: { time: '19:45 – 21:10', title: '【85分钟】G类完整阅读限时 + 20m 英文项目介绍口述', steps: ['限时 20 分钟练阅读定位速度', '用英文对着手机录 2 分钟介绍自己写的 AI 后端项目（做了什么、怎么测的）'], checks: ['阅读速度达标', '能用英文讲清项目架构和 1 个自己修过的 Bug'] },
-        3: { time: '19:45 – 21:10', title: '【85分钟】口语完整 2 分钟（STAR 经历）+ 正式求职邮件', steps: ['写 5 个关键词用 STAR 法则脱口讲满 2 分钟并重录', '限时 20 分钟写 1 封发给日新招聘经理的 Cover Letter / 英文跟进信并 AI 精改'], checks: ['脱稿流畅讲满 2 分钟', '英文求职信专业简洁有说服力'] },
-        4: { time: '19:45 – 21:05', title: '【80分钟】英文技术讲座/Part 4 精听 + 英文 API 文档精读', steps: ['练 Part 4 或海外技术分享视频抓关键细节与信号词，适应英/美/亚洲多口音'], checks: ['边听边记要点准确率显著提升'] },
-        5: { time: '19:45 – 21:10', title: '【85分钟】阅读限时训练 + 英文面试深度追问 3 题', steps: ['完成 1 篇限时阅读', '模拟面试官连环追问（Why Japan/Singapore? / Biggest challenge?）录音复盘'], checks: ['面对突发追问有框架不冷场'] },
-        6: { time: '19:45 – 21:15', title: '【90分钟】G类完整写作（正式信件 + 短论）精改重写', steps: ['计时完成 1 封正式职场信 + 1 篇实用观点短文 → AI 批改 → 精改重写'], checks: ['书面沟通清晰、专业、零低级错误'] },
-        7: { time: '20:00 – 20:40', title: '【40分钟】看英文技术访谈 / 东京新加坡求职分享', steps: ['用英语直接吸收海外求职与 AI 一线经验'], checks: ['学以致用，融入日常'] }
+        1: { time: '19:45 – 21:05', title: '【80分钟】多人讨论精听（Part 3 职场/项目协作口音）', steps: ['重点抓多人讨论里的态度转折、分工与不同意表达，逐句精听跟读'], hint: { start: 'Part 3 就像真实开会！专门留神听 `Actually...` / `Wait, I thought...` / `That makes sense, but...` 后面的真实决定！', lines: ['边听边在纸上简记谁同意、谁反对，防止选错干扰项'], snippet: '会议高频转折词：Actually / However / Good point, but... / Let us go with...', pitfall: '避坑：不要一听到第一个选项词就急着写，老外常先肯定再转折推翻！' }, checks: ['听清会议式多人对话的真实立场和最终决定', '摘出 3 个可用于英文开会的礼貌反驳/赞同句型'] },
+        2: { time: '19:45 – 21:10', title: '【85分钟】G类完整阅读限时 + 20m 英文项目介绍口述', steps: ['用「阅读 20m」计时器完成限时阅读复盘', '点「🗣️ 口语开口积木」套路 3，对着手机录 2 分钟英文讲清自己写的 AI 后端项目（做了什么、怎么测的、修过啥 Bug）'], hint: { start: '用「4 块短句积木」讲项目：① 项目干嘛的(20s) → ② 技术栈架构(30s) → ③ 踩过什么坑怎么修(45s) → ④ 最终量化结果(25s)！', lines: ['全部用 10 词左右短句！把「📖 核心词库」里的 endpoint / latency / fallback / pytest 自然说出来'], snippet: 'I built a FastAPI backend for English feedback.\nAt first, it was slow.\nSo I used asyncio and cut latency by 60%.', pitfall: '避坑：讲项目千万别把代码逐行念出来，面试官想听的是「问题 → 方案 → 权衡 → 结果」！' }, checks: ['20 分钟限时阅读按时做完并复盘错因', '脱稿 2 分钟英文录音讲清项目架构和 1 个真实排错过程'] },
+        3: { time: '19:45 – 21:10', title: '【85分钟】口语完整 2 分钟（STAR 经历）+ 正式求职信', steps: ['点「🗣️ 口语开口积木」套路 6（STAR 骨架），只看 4 个中文路标脱稿录满 2 分钟并重录', '用「邮件 30m」计时写 1 封发给日新招聘经理的 Cover Letter 并 AI 精改'], hint: { start: 'Cover Letter 最多 200 词（3 短段）：① 为什么申你们公司 → ② 我做过哪 2 个高度匹配的项目 → ③ 期待约聊！', lines: ['STAR 录音一定用过去时（built / found / fixed / improved）讲清你亲自做了什么（说 I，少说 we）'], snippet: 'I am excited to apply for the Junior AI Engineer role at [Company].\nRecently, I built ... which reduced latency by 60%.', pitfall: '避坑：Cover Letter 不要海投千篇一律，挑一家你在 TokyoDev/NodeFlair 看到的真实公司来写！' }, checks: ['脱稿用 STAR 结构流畅讲满 2 分钟并回听改完 1 处卡顿', '完成 1 封专业简洁、针对真实日新岗位的英文 Cover Letter'] },
+        4: { time: '19:45 – 21:05', title: '【80分钟】英文技术讲座/Part 4 精听 + 英文 API 文档精读', steps: ['练 Part 4 或海外开发者技术分享视频抓关键细节与信号词，适应英/美/亚洲多口音'], hint: { start: '去 YouTube 搜新加坡/日本工程师英文技术分享，适应非母语英语口音（真实日新职场里一半同事是新加坡/日本/印度/欧洲口音！）', lines: ['听完记下 3 个讲者用的技术词或架构结论'], snippet: '信号词预警：First of all / The main challenge is / As a result / To wrap up', pitfall: '避坑：先不看字幕盲听 5 分钟测真实听力，再开英文字幕核对！' }, checks: ['边听长讲座边抓要点，填空拼写准确率显著提升', '能总结出 1 篇英文官方 API 文档的核心用法'] },
+        5: { time: '19:45 – 21:10', title: '【85分钟】阅读限时训练 + 英文面试深度追问 3 题', steps: ['完成 1 篇限时阅读', '模拟面试官连环追问（Why Japan/Singapore? / Biggest bug? / Trade-off?）录音复盘'], hint: { start: '遇到深度追问不要慌，先用救场句争 2 秒思考，再用「短句分点法（First... Second...）」稳稳答完！', lines: ['必用上 `trade-off`、`root cause`、`it depends on...` 这几个面试加分表达'], snippet: 'That is a good question. There is a trade-off between speed and accuracy.\nIn my project, I chose... because...', pitfall: '避坑：不懂的技术点坦诚说 "I have not used X in production yet, but I know it solves..."，老外最看重诚实！' }, checks: ['限时阅读稳步提速', '3 道深度追问均能有条理回答、无冷场僵住'] },
+        6: { time: '19:45 – 21:15', title: '【90分钟】G类完整写作（正式信件 + 短论）精改重写', steps: ['计时完成 1 封正式职场信 + 1 篇实用观点短文 → AI 批改 → 精改重写'], hint: { start: '模拟真实工作书面沟通：先列 30 秒提纲再下笔，留 3 分钟专查时态、冠词、单复数！', lines: ['改写时重点把 AI 标出的中式直译换成更自然的动词短语'], snippet: '自查清单：主谓一致？时态统一？每句是否超过 25 词太绕？', pitfall: '避坑：句子一长必出错，把超过 25 词的长句拆成 2 个利落短句！' }, checks: ['按时完成两篇书面输出，结构清晰专业', '经 AI 批改后亲手重写一版，零低级语法错误'] },
+        7: { time: '20:00 – 20:40', title: '【40分钟】看英文技术访谈 / 东京新加坡求职分享', steps: ['用英语直接吸收海外求职与 AI 一线经验，复盘词库未掌握项'], checks: ['轻松看完并学以致用，词库掌握度过半'] }
       },
       L4: {
-        1: { time: '19:45 – 21:15', title: '【稳定 90m】真实口音听力 + 25m 英文技术面试模拟', steps: ['按需刷 G 类听力套题或新加坡/国际团队会议访谈', '每天保持 25 分钟英文开口聊技术题或项目权衡'], checks: ['听懂英/美/新加坡/亚洲常见口音无压力，开口反应流畅'] },
-        2: { time: '19:45 – 21:15', title: '【稳定 90m】英文简历/LinkedIn 精修 + 技术文档阅读', steps: ['持续打磨英文简历动词与量化成果，直读 AI 开源框架文档与 RFC'], checks: ['英文简历与 GitHub 主页达到外企/日新团队审阅标准'] },
-        3: { time: '19:45 – 21:15', title: '【稳定 90m】全套 15m 英文面试模拟 + 职场书面沟通', steps: ['15 分钟完整模拟 Self-intro + Project Deep Dive + Behavioral 录音复盘'], checks: ['面对英文技术面从容自信'] },
-        4: { time: '19:45 – 21:15', title: '【稳定 90m】听力补弱 + 可选：轻度日语 N3 启蒙（30m）', steps: ['若你更偏向日本：此刻代码和英语已稳，可每周加 2~3 次 30m 五十音/基础日语；偏新加坡则继续深耕英文面试'], checks: ['主线绝不分散，按目标国家灵活加筹码'] },
-        5: { time: '19:45 – 21:15', title: '【稳定 90m】STAR 行为面试库 + 英文写方案/PR 描述', steps: ['用英文演练 1 个高难跨部门沟通/排错故事，练习写规范的 GitHub PR/Issue 描述'], checks: ['完全具备国际工程团队书面与口头协作能力'] },
-        6: { time: '19:30 – 21:15', title: '【稳定 105m】G类全真模考 或 英文 Mock Interview', steps: ['每周六交替做 1 套雅思 G 类限时模考（若需考证）或 45 分钟全英文技术模拟面试'], checks: ['无论是面试还是考 G 类签证成绩都稳操胜券'] },
-        7: { time: '20:00 – 20:35', title: '【稳定 35m】轻松泛听 + 下周微调', steps: ['保持长期可持续感，不焦虑不紧绷'], checks: ['英语彻底成为工作工具'] }
+        1: { time: '19:45 – 21:15', title: '【稳定 90m】真实口音听力 + 25m 英文技术面试模拟', steps: ['刷 1 套 G 类听力或新加坡/国际团队会议视频', '每天保持 25 分钟英文开口聊技术题、代码思路或架构权衡'], hint: { start: '练力扣或写代码时试着「边写边用最简单的英文小声自言自语（Think Aloud）」——这是外企 Coding 面试核心加分项！', lines: ['例：First, I will use a hash map to store... The time complexity is O(n)...'], snippet: 'Let me walk you through my approach first.\nI will use a dict for O(1) lookup.', pitfall: '避坑：Coding 面试最怕闷头沉默 10 分钟不说话，哪怕用极简短句也要把思路说出来！' }, checks: ['听懂英/美/新加坡/亚洲多口音无压力', '能边写 1 道简单算法题边用英文短句讲清思路'] },
+        2: { time: '19:45 – 21:15', title: '【稳定 90m】英文简历/LinkedIn 精修 + 技术文档阅读', steps: ['对照词库第 8 组强动词打磨英文简历量化成果，直读 AI 开源框架文档与 RFC'], hint: { start: '去 LinkedIn 建好全英文个人主页（Headline 写 `Aspiring AI & Python Backend Engineer | FastAPI · RAG · Agents`），并附上你的 GitHub 链接！', lines: ['每条简历 bullet 必须以强动词开头 + 包含数字/可验证结果'], snippet: 'Built an HR compliance AI agent using FastAPI and MCP, achieving 93% eval pass rate.', pitfall: '避坑：英文简历不要贴照片、不要写年龄婚姻状况（海外/外企反歧视规范）！' }, checks: ['英文简历精简在 1 页内、强动词与数据完整', 'LinkedIn 与 GitHub 主页对外展示专业统一'] },
+        3: { time: '19:45 – 21:15', title: '【稳定 90m】全套 15m 英文面试模拟 + 职场书面沟通', steps: ['15 分钟完整模拟 Self-intro + Project Deep Dive + Behavioral + 反问面试官，全程录音复盘'], hint: { start: '结尾一定要准备 2 个高质量英文反问问题（面试官超看重你对团队的好奇心！）', lines: ['例 1：What does a typical week look like for a junior engineer on your team?', '例 2：What are the biggest technical challenges the team is solving this quarter?'], snippet: 'Do you have any questions for us? → Yes! What does success look like in the first 90 days?', pitfall: '避坑：千万不要说 "No, I have no questions"，显得你对岗位不感兴趣！' }, checks: ['完整录完 15 分钟全流程英文面试并复盘改进 2 处细节', '备好 3 个随时可用的地道英文反问问题'] },
+        4: { time: '19:45 – 21:15', title: '【稳定 90m】听力补弱 + 可选：轻度日语 N3 启蒙（30m）', steps: ['若你更偏向日本：此刻代码和英语已稳，可每周加 2~3 次 30m 五十音/基础日语；偏新加坡则继续深耕英文面试'], hint: { start: '偏日本路线提醒：全英文岗不需要 N1，但哪怕会一点 N4/N3 日常问候和看懂基本工作词，面试好感度和日本生活舒适度直接翻倍！', lines: ['偏日本：用免费 App（多邻国/标准日本语）每天 30m 轻松学五十音 → N4', '偏新加坡：把这 30m 用来听新加坡科技播客与练行为面试'], snippet: '稳住英语+代码主线，绝不本末倒置！', pitfall: '避坑：如果哪周代码或论文忙，优先保主线，日语随时可减量不焦虑！' }, checks: ['按日本/新加坡目标侧重点稳定推进', '主线代码与英语节奏零干扰'] },
+        5: { time: '19:45 – 21:15', title: '【稳定 90m】STAR 行为面试库 + 英文写方案/PR 描述', steps: ['用套路 6 演练 1 个高难排错/协作/抗压故事，练习写规范的 GitHub PR/Issue 描述'], hint: { start: '国际团队 80% 的协作靠书面（PR 描述、Issue 汇报、Slack 更新），练好简洁英文书面协作极度加分！', lines: ['PR 描述固定 3 段：What changed / Why / How I tested it'], snippet: '## Summary\nFixed duplicate streak counts across weekdays.\n## Test Plan\n- Ran unit tests for weekday normalization.', pitfall: '避坑：行为面试 STAR 故事提前准备 4 个（排错/自学/合作/失误复盘），几乎能套住 90% 面试题！' }, checks: ['沉淀出 1 个全新英文 STAR 面试故事并脱稿录完', '写出 1 份规范清晰的英文 GitHub PR/Issue 文档'] },
+        6: { time: '19:30 – 21:15', title: '【稳定 105m】G类全真模考 或 45m 英文技术模拟面', steps: ['每周六交替做 1 套雅思 G 类限时模考（若需办工签考证）或 45 分钟全英文技术模拟面试'], hint: { start: '可以把我直接当你的模拟面试官：在聊天里发「用英文对我进行 1 轮新加坡/日本 AI 初级岗模拟面试，每次问 1 题并点评我的表达」！', lines: ['实战演练完把卡壳的 3 句表达记进速记框下周消灭'], snippet: '把每周六变成你的「零成本海外实战演练日」', pitfall: '避坑：模考或模拟面后一定要花 20 分钟复盘，不然白练！' }, checks: ['完成整场限时演练不中途放弃', '总结出 2 条可落地的下周改进点'] },
+        7: { time: '20:00 – 20:35', title: '【稳定 35m】轻松泛听 + 下周微调', steps: ['保持长期可持续感，复盘 160 核心词库 mastery 进度'], checks: ['英语彻底融入日常与工作流'] }
       }
     };
 
@@ -2185,6 +2395,8 @@
       updatedAt: 0,
       dailyChecks: {},
       workoutLogs: {},
+      workoutSets: {},
+      lastWeights: {},
       ieltsNotes: {},
       vocabDone: {},
       customIeltsUrl: '',
@@ -2194,6 +2406,8 @@
     let state = Object.assign({}, defaultState, loadLocal(STORAGE_KEY) || {});
     if (!TECH_BY_PHASE[state.phase]) state.phase = 'w1';
     if (!state.workoutLogs) state.workoutLogs = {};
+    if (!state.workoutSets) state.workoutSets = {};
+    if (!state.lastWeights) state.lastWeights = {};
     if (!state.ieltsNotes) state.ieltsNotes = {};
     if (!state.vocabDone) state.vocabDone = {};
     if (typeof state.customIeltsUrl !== 'string') state.customIeltsUrl = '';
@@ -2265,6 +2479,26 @@
         st[field] = nextMap;
       });
 
+      if (st.workoutSets && typeof st.workoutSets === 'object') {
+        const nextSets = {};
+        const mismatched = [];
+        Object.entries(st.workoutSets).forEach(([k, v]) => {
+          const m = /^(\d{4}-\d{2}-\d{2})_d([1-7])$/.exec(k);
+          if (!m) { if (v) nextSets[k] = v; return; }
+          const fixedDate = fixDateKey(m[1], Number(m[2]));
+          if (fixedDate === m[1]) {
+            if (v) nextSets[k] = v;
+          } else {
+            changed = true;
+            if (v && typeof v === 'object') mismatched.push([`${fixedDate}_d${m[2]}`, v]);
+          }
+        });
+        mismatched.forEach(([nk, val]) => {
+          nextSets[nk] = Object.assign({}, nextSets[nk] || {}, val);
+        });
+        st.workoutSets = nextSets;
+      }
+
       return changed;
     }
 
@@ -2329,6 +2563,8 @@
         : Object.assign({}, defaultState, remoteObj, localObj);
       base.dailyChecks = Object.assign({}, remoteNewer ? localObj.dailyChecks : remoteObj.dailyChecks, remoteNewer ? remoteObj.dailyChecks : localObj.dailyChecks);
       base.workoutLogs = Object.assign({}, remoteNewer ? localObj.workoutLogs : remoteObj.workoutLogs, remoteNewer ? remoteObj.workoutLogs : localObj.workoutLogs);
+      base.workoutSets = Object.assign({}, remoteNewer ? localObj.workoutSets : remoteObj.workoutSets, remoteNewer ? remoteObj.workoutSets : localObj.workoutSets);
+      base.lastWeights = Object.assign({}, remoteNewer ? localObj.lastWeights : remoteObj.lastWeights, remoteNewer ? remoteObj.lastWeights : localObj.lastWeights);
       base.ieltsNotes = Object.assign({}, remoteNewer ? localObj.ieltsNotes : remoteObj.ieltsNotes, remoteNewer ? remoteObj.ieltsNotes : localObj.ieltsNotes);
       base.vocabDone = Object.assign({}, remoteNewer ? localObj.vocabDone : remoteObj.vocabDone, remoteNewer ? remoteObj.vocabDone : localObj.vocabDone);
       base.milestonesDone = Object.assign({}, remoteNewer ? localObj.milestonesDone : remoteObj.milestonesDone, remoteNewer ? remoteObj.milestonesDone : localObj.milestonesDone);
@@ -2572,6 +2808,91 @@
       return /^https?:\/\//i.test(s) ? s : '';
     }
 
+    // Gym Rest Countdown Timer (persists across re-renders)
+    let fitTimerEnd = 0;
+    let fitTimerId = null;
+    function updateFitTimerUI() {
+      const el = document.getElementById('fitTimerReadout');
+      if (!el) return;
+      if (!fitTimerEnd) {
+        el.textContent = '休息计时就绪';
+        el.classList.remove('running');
+        return;
+      }
+      const left = Math.max(0, Math.ceil((fitTimerEnd - Date.now()) / 1000));
+      if (left <= 0) {
+        stopFitTimer(false);
+        el.textContent = '开练下一组！';
+        showToast('💪 组间休息结束，准备下一组！');
+        return;
+      }
+      el.textContent = `休 ${formatMMSS(left)}`;
+      el.classList.add('running');
+    }
+    function startFitTimer(seconds) {
+      clearInterval(fitTimerId);
+      fitTimerEnd = Date.now() + seconds * 1000;
+      updateFitTimerUI();
+      fitTimerId = setInterval(updateFitTimerUI, 500);
+      showToast(`⏱ 开始组间休息 ${seconds} 秒`);
+    }
+    function stopFitTimer(notify = true) {
+      clearInterval(fitTimerId);
+      fitTimerId = null;
+      fitTimerEnd = 0;
+      updateFitTimerUI();
+      if (notify) showToast('已停止组间计时');
+    }
+
+    function parseExerciseMeta(ex) {
+      const setsStr = String(ex.sets || '');
+      const m = /(\d+)\s*(?:组|×)/.exec(setsStr);
+      if (m) {
+        const count = Math.min(6, Math.max(1, Number(m[1])));
+        return { isStrength: true, count };
+      }
+      return { isStrength: false, count: 1 };
+    }
+
+    function getExerciseEntry(logKey, ex) {
+      const dayMap = (state.workoutSets && state.workoutSets[logKey]) || {};
+      const existing = dayMap[ex.name];
+      const meta = parseExerciseMeta(ex);
+      const savedLastW = state.lastWeights && typeof state.lastWeights[ex.name] === 'number' ? state.lastWeights[ex.name] : null;
+      const weight = existing && typeof existing.w === 'number' ? existing.w : (savedLastW !== null ? savedLastW : 0);
+      const doneArr = Array.from({ length: meta.count }, (_, i) => !!(existing && Array.isArray(existing.sets) && existing.sets[i]));
+      return { w: weight, sets: doneArr, count: meta.count, isStrength: meta.isStrength, lastW: savedLastW };
+    }
+
+    function setExerciseEntry(logKey, exName, entry) {
+      if (!state.workoutSets) state.workoutSets = {};
+      if (!state.workoutSets[logKey]) state.workoutSets[logKey] = {};
+      state.workoutSets[logKey][exName] = { w: entry.w, sets: entry.sets, isStrength: entry.isStrength };
+      if (entry.isStrength && typeof entry.w === 'number' && entry.w > 0) {
+        if (!state.lastWeights) state.lastWeights = {};
+        state.lastWeights[exName] = entry.w;
+      }
+    }
+
+    function formatWorkoutHistoryLine(daySets, noteText) {
+      const parts = [];
+      if (daySets && typeof daySets === 'object') {
+        Object.entries(daySets).forEach(([exName, info]) => {
+          if (!info || !Array.isArray(info.sets)) return;
+          const doneCount = info.sets.filter(Boolean).length;
+          if (doneCount === 0) return;
+          if (info.isStrength) {
+            const wStr = info.w > 0 ? `${info.w}kg` : '自重';
+            parts.push(`${exName} ${wStr} (${doneCount}/${info.sets.length}组)`);
+          } else {
+            parts.push(`${exName} ✓`);
+          }
+        });
+      }
+      if (noteText && String(noteText).trim()) parts.push(`备注：${String(noteText).trim()}`);
+      return parts.join(' · ');
+    }
+
     function renderWeekStrip() {
       const tier = PHASE_META[state.phase].tier;
       const strip = document.getElementById('weekStrip');
@@ -2627,17 +2948,26 @@
 
         if (t.exercises) {
           const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          const allWorkoutLogs = Object.entries(state.workoutLogs || {})
-            .filter(([, val]) => val && String(val).trim())
-            .sort((a, b) => b[0].localeCompare(a[0]));
-          const historyHtml = allWorkoutLogs.length > 0 ? `
+          const allHistKeys = Array.from(new Set([
+            ...Object.keys(state.workoutLogs || {}),
+            ...Object.keys(state.workoutSets || {})
+          ])).sort((a, b) => b.localeCompare(a));
+          const historyItems = allHistKeys.map(k => {
+            const summary = formatWorkoutHistoryLine(
+              state.workoutSets && state.workoutSets[k],
+              state.workoutLogs && state.workoutLogs[k]
+            );
+            return summary ? [k, summary] : null;
+          }).filter(Boolean);
+
+          const historyHtml = historyItems.length > 0 ? `
             <details class="hint-drawer" style="background:var(--fit-soft);">
               <summary style="color:var(--fit-color);">
-                <span>📋 已保存的历史训练速记（共 ${allWorkoutLogs.length} 条，云端永久留档）</span>
+                <span>📋 已保存的历史训练记录（共 ${historyItems.length} 次，自动汇总重量与组数）</span>
                 <span class="hint-chevron">▶</span>
               </summary>
               <div class="hint-body">
-                ${allWorkoutLogs.map(([k, val]) => {
+                ${historyItems.map(([k, val]) => {
                   const m = /^(\d{4}-\d{2}-\d{2})_d([1-7])$/.exec(k);
                   const dObj = m ? DAYS.find(x => x.id === Number(m[2])) : null;
                   const label = m && dObj ? `${m[1]}（${dObj.label}）` : k;
@@ -2646,24 +2976,69 @@
               </div>
             </details>
           ` : '';
+
           bodyHtml = `
             ${t.prep ? `<div style="font-size:12px; color:var(--muted);">${t.prep}</div>` : ''}
+            <div class="fit-rest-bar">
+              <div class="quick-links" style="align-items:center;">
+                <span style="font-size:12px; font-weight:700; color:var(--fit-color);">⏱ 组间休：</span>
+                <button type="button" class="q-chip" data-fittimer="60">60s</button>
+                <button type="button" class="q-chip" data-fittimer="90">90s</button>
+                <button type="button" class="q-chip" data-fittimer="120">120s</button>
+                <button type="button" class="q-chip" id="stopFitTimerBtn">停</button>
+              </div>
+              <span id="fitTimerReadout" class="timer-readout">休息计时就绪</span>
+            </div>
             <div class="exercise-list">
-              ${t.exercises.map(ex => `
-                <div class="exercise-row">
-                  <div class="ex-left">
-                    <div class="ex-name-row">
-                      <span class="ex-name">${ex.name}</span>
-                      <span class="ex-muscle">${ex.muscle}</span>
+              ${t.exercises.map((ex, exIdx) => {
+                const entry = getExerciseEntry(logKey, ex);
+                const allDone = entry.sets.every(Boolean);
+                const ctrlHtml = entry.isStrength ? `
+                  <div class="ex-ctrl-row">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <div class="wt-stepper">
+                        <button type="button" class="wt-btn" data-wt-delta="-2.5" data-ex-idx="${exIdx}" aria-label="减重">−</button>
+                        <input type="number" inputmode="decimal" step="0.5" min="0" class="wt-input" data-wt-input="${exIdx}" value="${entry.w}" aria-label="重量" />
+                        <span class="wt-unit">kg</span>
+                        <button type="button" class="wt-btn" data-wt-delta="2.5" data-ex-idx="${exIdx}" aria-label="加重">+</button>
+                      </div>
+                      ${entry.lastW ? `<span class="last-wt-hint">上次 ${entry.lastW}kg</span>` : '<span class="last-wt-hint">点 + 设配重</span>'}
                     </div>
-                    <div class="ex-cue">${ex.cue}</div>
+                    <div class="set-pills">
+                      ${entry.sets.map((done, sIdx) => `
+                        <button type="button" class="set-pill ${done ? 'done' : ''}" data-set-ex="${exIdx}" data-set-idx="${sIdx}">
+                          ${done ? `✓${sIdx + 1}` : `第${sIdx + 1}组`}
+                        </button>
+                      `).join('')}
+                    </div>
                   </div>
-                  <span class="ex-sets">${ex.sets}</span>
-                </div>
-              `).join('')}
+                ` : `
+                  <div class="ex-ctrl-row">
+                    <span class="last-wt-hint">点右侧一键打卡本项有氧/拉伸</span>
+                    <button type="button" class="set-pill ${allDone ? 'done' : ''}" data-set-ex="${exIdx}" data-set-idx="0">
+                      ${allDone ? '✓ 已完成' : '○ 完成这项'}
+                    </button>
+                  </div>
+                `;
+                return `
+                  <div class="exercise-row ${allDone ? 'ex-all-done' : ''}">
+                    <div class="ex-top">
+                      <div class="ex-left">
+                        <div class="ex-name-row">
+                          <span class="ex-name">${ex.name}</span>
+                          <span class="ex-muscle">${ex.muscle}</span>
+                        </div>
+                        <div class="ex-cue">${ex.cue}</div>
+                      </div>
+                      <span class="ex-sets">${ex.sets}</span>
+                    </div>
+                    ${ctrlHtml}
+                  </div>
+                `;
+              }).join('')}
             </div>
             <div class="log-box">
-              <input id="workoutLogInput" class="log-input" type="text" placeholder="速记今日配重/配速（例如：推胸机25kg×12、慢跑6:40）自动同步..." value="${escAttr(savedLog)}" />
+              <input id="workoutLogInput" class="log-input" type="text" placeholder="可选补充备注（免打字记录已由上方按钮自动完成，这里只写感受/配速即可）..." value="${escAttr(savedLog)}" />
             </div>
             ${historyHtml}
           `;
@@ -2697,6 +3072,7 @@
                 <span id="ieltsTimerReadout" class="timer-readout">计时器就绪</span>
               </div>
               <div class="quick-links">
+                <button type="button" class="q-chip accent" id="openSpeakingBenchBtn">🗣️ 口语开口积木</button>
                 <button type="button" class="q-chip accent" id="openVocabBenchBtn">📖 核心词库(160词)</button>
                 <a class="q-chip" href="https://ielts.org/take-ielts/preparation/free-resources/sample-test-questions" target="_blank" rel="noopener noreferrer">官方G类样题 ↗</a>
                 <a class="q-chip" href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests/familiarisation-test" target="_blank" rel="noopener noreferrer">官方机考模拟 ↗</a>
@@ -2791,6 +3167,53 @@
         });
       }
 
+      // Gym Tap-to-Check Sets, Weight Stepper & Rest Timer
+      const curFitTask = WORKOUT_BY_TIER[meta.tier][state.selectedDay];
+      if (curFitTask && curFitTask.exercises) {
+        box.querySelectorAll('[data-fittimer]').forEach(btn => btn.addEventListener('click', () => {
+          startFitTimer(Number(btn.dataset.fittimer));
+        }));
+        const stopFitBtn = document.getElementById('stopFitTimerBtn');
+        if (stopFitBtn) stopFitBtn.addEventListener('click', () => stopFitTimer(true));
+        updateFitTimerUI();
+
+        box.querySelectorAll('[data-wt-delta]').forEach(btn => btn.addEventListener('click', () => {
+          const ex = curFitTask.exercises[Number(btn.dataset.exIdx)];
+          if (!ex) return;
+          const entry = getExerciseEntry(logKey, ex);
+          entry.w = Math.max(0, Math.round((entry.w + Number(btn.dataset.wtDelta)) * 10) / 10);
+          setExerciseEntry(logKey, ex.name, entry);
+          persistState(true);
+          renderTodayView();
+        }));
+
+        box.querySelectorAll('[data-wt-input]').forEach(inp => inp.addEventListener('change', () => {
+          const ex = curFitTask.exercises[Number(inp.dataset.wtInput)];
+          if (!ex) return;
+          const val = parseFloat(inp.value);
+          const entry = getExerciseEntry(logKey, ex);
+          entry.w = isNaN(val) || val < 0 ? 0 : Math.round(val * 10) / 10;
+          setExerciseEntry(logKey, ex.name, entry);
+          persistState(true);
+          renderTodayView();
+        }));
+
+        box.querySelectorAll('[data-set-ex]').forEach(btn => btn.addEventListener('click', () => {
+          const ex = curFitTask.exercises[Number(btn.dataset.setEx)];
+          if (!ex) return;
+          const sIdx = Number(btn.dataset.setIdx);
+          const entry = getExerciseEntry(logKey, ex);
+          entry.sets[sIdx] = !entry.sets[sIdx];
+          setExerciseEntry(logKey, ex.name, entry);
+          persistState(true);
+          const allExDone = curFitTask.exercises.every(item => getExerciseEntry(logKey, item).sets.every(Boolean));
+          if (allExDone && entry.sets[sIdx]) {
+            showToast('🎉 今日全部训练组数已完成！记得点左上角大勾打卡');
+          }
+          renderTodayView();
+        }));
+      }
+
       const ieltsInput = document.getElementById('ieltsNoteInput');
       if (ieltsInput) {
         ieltsInput.addEventListener('input', e => {
@@ -2806,6 +3229,8 @@
       updateIeltsTimerUI();
       const openVocabBenchBtn = document.getElementById('openVocabBenchBtn');
       if (openVocabBenchBtn) openVocabBenchBtn.addEventListener('click', openVocabModal);
+      const openSpeakingBenchBtn = document.getElementById('openSpeakingBenchBtn');
+      if (openSpeakingBenchBtn) openSpeakingBenchBtn.addEventListener('click', openSpeakingModal);
 
       const copyPromptBtn = document.getElementById('copyIeltsPromptBtn');
       if (copyPromptBtn) {
@@ -3313,6 +3738,176 @@
     document.getElementById('vocabUnmasteredBtn').addEventListener('click', () => {
       vocabOnlyUnmastered = !vocabOnlyUnmastered;
       renderVocabModal();
+    });
+
+    // ================= 5. 口语开口积木卡（10词短句 + 4步路标 + 慢速跟读） =================
+    const SPEAKING_BLOCKS = [
+      {
+        id: 'intro',
+        title: '套路 1 · 60 秒万能英文自我介绍（明天周三直接练这套！）',
+        roadmap: ['① 名字+年级专业', '② 自学技术背景', '③ 最近在做什么', '④ 未来目标'],
+        lines: [
+          ['Hi, I am [Your Name]. I am a senior student from China.', '你好，我叫 XX。我是来自中国的大四学生。'],
+          ['My major is Human Resource Management, and I will graduate in 2027.', '我的专业是人力资源管理，2027 年毕业。'],
+          ['Outside class, I teach myself computer science, Python, and AI.', '课余时间，我自学计算机、Python 和 AI。'],
+          ['I already know C basics, and now I am building small Python tools every day.', '我有 C 语言基础，现在每天都在写 Python 小工具。'],
+          ['I also go to the gym four times a week to stay focused and energetic.', '我也每周去 4 次健身房保持专注和精力。'],
+          ['In the future, I hope to work as an AI or backend developer in Japan or Singapore.', '未来我希望去日本或新加坡做 AI 或后端开发。']
+        ]
+      },
+      {
+        id: 'why_tech',
+        title: '套路 2 · 别人问「你学 HR 的为什么转写代码 / AI？」',
+        roadmap: ['① 直接给原因', '② 证明我真学过', '③ 跨界优势', '④ 一句收尾'],
+        lines: [
+          ['Honestly, I enjoy solving real problems by building things.', '老实说，我喜欢通过亲手做东西来解决真实问题。'],
+          ['During college, I studied core CS courses on my own and wrote code in C.', '大学期间我自学了计算机核心课，也用 C 写过代码。'],
+          ['Now I focus on Python and AI agents because AI is changing every industry.', '现在我主攻 Python 和 AI Agent，因为 AI 正在改变各行各业。'],
+          ['My HR background actually helps me understand real business and hiring needs.', '我的人资背景其实能帮我理解真实的业务和招聘需求。'],
+          ['So I want to combine both skills and build useful AI products.', '所以我想把两项能力结合起来，做出真正好用的 AI 产品。']
+        ]
+      },
+      {
+        id: 'project',
+        title: '套路 3 · 60 秒介绍自己写的小项目（以后面试天天用！）',
+        roadmap: ['① 做了什么', '② 怎么做的', '③ 遇到啥坑/怎么修', '④ 收获结果'],
+        lines: [
+          ['Recently, I built a small command-line tool in Python for learning English.', '最近我用 Python 写了一个学英语的命令行小工具。'],
+          ['It saves my vocabulary into a local JSON file and quizzes me randomly.', '它能把生词存进本地 JSON 文件，还能随机抽查我。'],
+          ['At first, it crashed when the JSON file was empty or broken.', '一开始，文件为空或损坏时程序会崩溃。'],
+          ['So I added error handling with try-except and wrote unit tests with pytest.', '所以我加上了 try-except 异常处理，还用 pytest 写了单元测试。'],
+          ['It is a simple project, but it taught me how real software is tested and maintained.', '虽然是个小项目，但让我懂了真实软件怎么测试和维护。']
+        ]
+      },
+      {
+        id: 'why_jpsg',
+        title: '套路 4 · 聊「为什么想去日本或新加坡看看？」',
+        roadmap: ['① 核心动机', '② 吸引我的点', '③ 我的准备', '④ 务实态度'],
+        lines: [
+          ['I want to experience an international tech market and grow faster.', '我想体验国际化的技术市场，让自己成长得更快。'],
+          ['Both Japan and Singapore have strong tech teams and great living environments.', '日本和新加坡都有很强的技术团队和很好的生活环境。'],
+          ['I like working with people from different backgrounds and learning global standards.', '我喜欢和不同背景的人合作，学习国际工程标准。'],
+          ['Right now, I am improving my English speaking and building real GitHub projects.', '现在我正在提升英文口语，也在 GitHub 攒真实项目。'],
+          ['I am willing to start small, work hard, and learn quickly on the job.', '我愿意从基础做起，踏实干活，在工作里快速成长。']
+        ]
+      },
+      {
+        id: 'rescue',
+        title: '套路 5 · 聊天 / 面试大脑空白时的 6 句「万能救场短句」',
+        roadmap: ['拖延思考 3 秒', '没听清礼貌问', '换简单词解释'],
+        lines: [
+          ['That is a good question. Let me think for a second.', '好问题，让我想一秒钟。（合法拖延思考，绝不冷场！）'],
+          ['Sorry, could you repeat that a bit more slowly?', '抱歉，能稍微慢一点再说一遍吗？'],
+          ['Just to make sure I understand, you mean...?', '确认一下我没理解偏，你的意思是……？'],
+          ['How do I put it... Basically, it means...', '怎么说呢……简单来说就是……（卡词时换简单说法！）'],
+          ['To be honest, I am still learning that part, but here is what I know.', '老实说那一块我还在学，不过我目前了解的是……'],
+          ['Does that make sense?', '我这样讲清楚了吗？（说完一段顺手丢回给对方！）']
+        ]
+      },
+      {
+        id: 'star',
+        title: '套路 6 · L3/L4 英文 STAR 行为面试短句模板（讲排查 Bug / 解决难题）',
+        roadmap: ['S 背景 1句', 'T 任务 1句', 'A 我的行动 2-3句', 'R 量化结果 1句'],
+        lines: [
+          ['In my recent AI project, users saw wrong answers when asking about specific policy numbers.', 'S 背景：在我最近的 AI 项目里，用户查具体条款编号时经常答错。'],
+          ['My goal was to improve retrieval accuracy without making the response too slow.', 'T 任务：我的目标是提高检索准确率，同时不拖慢响应速度。'],
+          ['First, I built a 20-question evaluation script to measure the baseline.', 'A 行动1：首先我写了个 20 题评测脚本测出基线。'],
+          ['Then, I added BM25 keyword search and combined it with vector search.', 'A 行动2：然后我加入了 BM25 关键词检索并和向量检索融合。'],
+          ['I also forced the prompt to say "not mentioned" if no source was found.', 'A 行动3：我还强制模型查不到原文就诚实拒答。'],
+          ['As a result, our Top-3 accuracy jumped from 65% to 90%, and hallucinations dropped sharply.', 'R 结果：最终 Top-3 准确率从 65% 提到 90%，幻觉大幅下降。']
+        ]
+      }
+    ];
+
+    const speakingModal = document.getElementById('speakingModal');
+    let speakMaskMode = false;
+    const speakRevealed = new Set();
+
+    function playEnglishSpeech(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('当前浏览器不支持内置语音朗读');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.86;
+        window.speechSynthesis.speak(u);
+        showToast('🔊 正在慢速朗读（0.86x），跟着张嘴读一遍！');
+      } catch (e) {
+        showToast('语音播放失败，请检查系统静音开关');
+      }
+    }
+
+    function openSpeakingModal() {
+      speakingModal.classList.remove('hidden');
+      renderSpeakingModal();
+    }
+
+    function renderSpeakingModal() {
+      document.getElementById('speakMaskBtn').classList.toggle('primary', speakMaskMode);
+      const escS = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const box = document.getElementById('speakingListBox');
+      box.innerHTML = SPEAKING_BLOCKS.map(blk => `
+        <div class="speak-card">
+          <div class="speak-card-head">
+            <span class="speak-card-title">${escS(blk.title)}</span>
+            <button type="button" class="btn sm" data-speak-all="${escS(blk.id)}">🔊 整段慢速听读</button>
+          </div>
+          <div class="speak-roadmap">
+            ${blk.roadmap.map(r => `<span class="road-step">${escS(r)}</span>`).join('')}
+          </div>
+          <div class="speak-lines">
+            ${blk.lines.map(([en, zh], idx) => {
+              const key = `${blk.id}_${idx}`;
+              const hideEn = speakMaskMode && !speakRevealed.has(key);
+              return `
+                <div class="speak-line" data-speak-line="${escS(key)}" data-speak-text="${escS(en)}">
+                  ${hideEn
+                    ? `<div class="speak-en" style="color:var(--text-2);">${escS(zh)}</div><div class="vocab-masked">先自己看着中文开口说 → 点我看英文短句</div>`
+                    : `<div class="speak-en">${escS(en)}</div><div class="speak-zh">${escS(zh)}（点此单句朗读 🔊）</div>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-speak-all]').forEach(btn => btn.addEventListener('click', () => {
+        const blk = SPEAKING_BLOCKS.find(b => b.id === btn.dataset.speakAll);
+        if (blk) playEnglishSpeech(blk.lines.map(x => x[0]).join(' '));
+      }));
+      box.querySelectorAll('[data-speak-line]').forEach(el => el.addEventListener('click', () => {
+        const k = el.dataset.speakLine;
+        if (speakMaskMode && !speakRevealed.has(k)) {
+          speakRevealed.add(k);
+          renderSpeakingModal();
+          return;
+        }
+        playEnglishSpeech(el.dataset.speakText);
+      }));
+    }
+
+    document.getElementById('closeSpeakingModal').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      speakingModal.classList.add('hidden');
+    });
+    speakingModal.addEventListener('click', e => {
+      if (e.target === speakingModal) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        speakingModal.classList.add('hidden');
+      }
+    });
+    document.getElementById('openSpeakingFromGuideBtn').addEventListener('click', openSpeakingModal);
+    document.getElementById('speakMaskBtn').addEventListener('click', () => {
+      speakMaskMode = !speakMaskMode;
+      speakRevealed.clear();
+      renderSpeakingModal();
+    });
+    document.getElementById('stopSpeakAudioBtn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      showToast('已停止朗读');
     });
 
     renderAll();
