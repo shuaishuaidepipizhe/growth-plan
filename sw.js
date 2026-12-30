@@ -1,4 +1,4 @@
-const CACHE_NAME = 'growth-plan-pwa-v12';
+const CACHE_NAME = 'growth-plan-pwa-v15';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
